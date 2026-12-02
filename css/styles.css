@@ -2,10 +2,21 @@ html {
     scroll-behavior: smooth;
 }
 
+:root {
+    --font-display: 'DotGothic16', 'Noto Sans TC', sans-serif;
+    --font-body: 'Noto Sans TC', sans-serif;
+}
+
 body, input, button, select, textarea {
-    font-family: 'DotGothic16', 'Noto Sans TC', sans-serif;
     background-color: #0f172a;
     color: #f8fafc;
+}
+
+body, input, select, textarea {
+    font-family: var(--font-body);
+}
+
+body {
     background-image: radial-gradient(#1e293b 1px, transparent 1px);
     background-size: 16px 16px;
     padding-bottom: 60px; /* Space for mobile floating dock */
@@ -17,8 +28,23 @@ body, input, button, select, textarea {
     }
 }
 
-/* 字型只有兩套：DotGothic16 (像素風標題字，也用於英文/數字) 與 Noto Sans TC (內文與缺字備援) */
-.font-pixel-jp, .font-pixel-en { font-family: 'DotGothic16', 'Noto Sans TC', sans-serif; }
+/* 字型分工：
+   - DotGothic16：標題、分頁標籤、按鈕、數字（記帳金額、日期頁籤等）
+   - Noto Sans TC：內文、行程/景點說明、備註與備忘、表單文字
+   地圖圖釘編號例外：沿用 refactor/cleanup 的 .map-pin-number（Noto Sans TC Bold），因像素字在橙色圓底上太細
+*/
+.font-body { font-family: var(--font-body); }
+.font-pixel-jp, .font-pixel-en,
+h1, h2, h3, h4, h5, h6,
+button, .pixel-btn,
+#dayTabsContainer,
+.font-mono {
+    font-family: var(--font-display);
+}
+/* Tailwind 的 .font-mono 會蓋掉上面的規則，記帳數字必須強制用像素字 */
+.font-mono {
+    font-family: var(--font-display) !important;
+}
 
 /* 主線行程藍色備註輸入框樣式 (USER EDITABLE NOTES) */
 .itinerary-note-input {
@@ -30,7 +56,7 @@ body, input, button, select, textarea {
     padding: 2px 6px;
     width: 100%;
     transition: all 0.2s ease;
-    font-family: 'DotGothic16', sans-serif;
+    font-family: var(--font-body);
 }
 .itinerary-note-input:focus {
     border-color: #38bdf8;
@@ -133,7 +159,7 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
     border-radius: 4px !important;
 }
 .leaflet-container {
-    font-family: 'DotGothic16', 'Noto Sans TC', sans-serif !important;
+    font-family: var(--font-body) !important;
     background: #0f172a !important;
     width: 100%;
     height: 100%;

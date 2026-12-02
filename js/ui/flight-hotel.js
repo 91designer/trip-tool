@@ -24,9 +24,9 @@ function renderFlightHotelBanner() {
     container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-1">
             <!-- LEFT: FLIGHT INFO -->
-            <div class="pixel-box-gold p-2.5 rounded text-xs font-pixel-jp shadow-md flex flex-col justify-between space-y-1.5">
+            <div class="pixel-box-gold p-2.5 rounded text-xs shadow-md flex flex-col justify-between space-y-1.5">
                 <div class="flex items-center justify-between border-b border-amber-800/80 pb-1">
-                    <span class="font-bold text-amber-400 text-xs flex items-center gap-1.5">
+                    <span class="font-bold text-amber-400 text-xs flex items-center gap-1.5 font-pixel-jp">
                         <i class="fa-solid fa-plane-departure text-amber-400"></i> ${info.flightTitle || '樂桃航空來回機票'}
                     </span>
                     <button onclick="openFlightHotelModal()" class="pixel-btn text-[10px] py-0.5 px-1.5 text-amber-300 border-amber-600 flex items-center gap-0.5 font-bold" title="開啟編輯視窗">
@@ -35,18 +35,18 @@ function renderFlightHotelBanner() {
                 </div>
                 <div class="space-y-1 text-amber-200/90 text-[11px]">
                     <div class="flex items-center justify-between bg-slate-900/60 p-1 rounded border border-amber-900/40">
-                        <input type="text" value="${escapeAttr(info.flightOutbound || '')}" oninput="updateFlightHotelField('flightOutbound', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-amber-400 text-amber-300 font-pixel-jp text-[11px] focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改去程班機資訊">
+                        <input type="text" value="${escapeAttr(info.flightOutbound || '')}" oninput="updateFlightHotelField('flightOutbound', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-amber-400 text-amber-300 font-body text-[11px] focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改去程班機資訊">
                     </div>
                     <div class="flex items-center justify-between bg-slate-900/60 p-1 rounded border border-amber-900/40">
-                        <input type="text" value="${escapeAttr(info.flightInbound || '')}" oninput="updateFlightHotelField('flightInbound', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-amber-400 text-amber-300 font-pixel-jp text-[11px] focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改回程班機資訊">
+                        <input type="text" value="${escapeAttr(info.flightInbound || '')}" oninput="updateFlightHotelField('flightInbound', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-amber-400 text-amber-300 font-body text-[11px] focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改回程班機資訊">
                     </div>
                 </div>
             </div>
 
             <!-- RIGHT: ACCOMMODATION INFO -->
-            <div class="pixel-box-gold p-2.5 rounded text-xs font-pixel-jp shadow-md flex flex-col justify-between space-y-1.5">
+            <div class="pixel-box-gold p-2.5 rounded text-xs shadow-md flex flex-col justify-between space-y-1.5">
                 <div class="flex items-center justify-between border-b border-amber-800/80 pb-1">
-                    <span class="font-bold text-emerald-400 text-xs flex items-center gap-1.5">
+                    <span class="font-bold text-emerald-400 text-xs flex items-center gap-1.5 font-pixel-jp">
                         <i class="fa-solid fa-hotel text-emerald-400"></i> 🏨 住宿據點 (5 NIGHTS STAY)
                     </span>
                     <button onclick="openFlightHotelModal()" class="pixel-btn text-[10px] py-0.5 px-1.5 text-emerald-300 border-emerald-600 flex items-center gap-0.5 font-bold" title="開啟編輯視窗">
@@ -56,7 +56,7 @@ function renderFlightHotelBanner() {
                 <div class="flex items-center justify-between gap-2 bg-slate-900/60 p-1.5 rounded border border-emerald-900/40">
                     <div class="space-y-0.5 min-w-0 flex-1">
                         <input type="text" value="${escapeAttr(info.hotelName || '')}" oninput="updateFlightHotelField('hotelName', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-emerald-400 text-emerald-300 font-bold text-xs font-pixel-jp focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改飯店名稱">
-                        <input type="text" value="${escapeAttr(info.hotelSub || '')}" oninput="updateFlightHotelField('hotelSub', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-emerald-400 text-slate-300 text-[10px] font-pixel-jp focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改住宿時間與備註">
+                        <input type="text" value="${escapeAttr(info.hotelSub || '')}" oninput="updateFlightHotelField('hotelSub', this.value)" class="w-full bg-transparent border-b border-transparent focus:border-emerald-400 text-slate-300 text-[10px] font-body focus:outline-none focus:bg-slate-950/80 px-1 py-0.5" title="點擊可自由修改住宿時間與備註">
                     </div>
                     <a id="hotelNavBtn" href="${info.hotelMapUrl || '#'}" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn-green text-[10px] py-1 px-2 flex items-center gap-1 font-bold shrink-0" title="開啟 Google Maps 導航">
                         <i class="fa-solid fa-location-dot"></i> 導航

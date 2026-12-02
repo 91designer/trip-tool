@@ -102,7 +102,7 @@ function renderItinerary() {
 
     if (dayItems.length === 0) {
         container.innerHTML = `
-            <div class="text-center py-8 text-slate-500 font-pixel-jp text-xs border-2 border-dashed border-slate-800 rounded">
+            <div class="text-center py-8 text-slate-500 font-body text-xs border-2 border-dashed border-slate-800 rounded">
                 🛡️ 第 ${currentDay} 天尚未裝備任何景點，請從左側素材庫或地圖新增！
             </div>
         `;
