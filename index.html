@@ -18,8 +18,8 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Fonts：像素風標題字 DotGothic16 + 內文 Noto Sans TC (只載入這兩套) -->
-    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Fonts：DotGothic16（標題/按鈕/數字）+ Noto Sans TC 400/700（內文/說明/備註） -->
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 
     <!-- Leaflet CSS for Interactive Map -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -71,7 +71,7 @@
                 <h1 class="text-base md:text-xl font-bold font-pixel-jp text-amber-400 tracking-wider flex items-center gap-2">
                     TOKYO RPG QUEST STRATEGY GUIDE
                 </h1>
-                <p class="text-xs text-amber-200/80 font-pixel-jp">東京 6 日自由行 • 冒險導覽與動態路線地圖</p>
+                <p class="text-xs text-amber-200/80 font-body">東京 6 日自由行 • 冒險導覽與動態路線地圖</p>
             </div>
         </div>
 
@@ -147,7 +147,7 @@
                     </div>
 
                     <input type="text" id="placeSearchInput" placeholder="🔍 搜尋景點名稱、地名或關鍵字..." 
-                        class="w-full bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-pixel-jp mb-2" 
+                        class="w-full bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-body mb-2" 
                         oninput="renderPlaces()">
 
                     <div class="flex flex-wrap gap-1 text-xs">
@@ -206,7 +206,7 @@
                         🗺️ 冒險地圖 (RPG WORLD MAP)
                     </h2>
                     <div class="flex items-center gap-2 text-xs">
-                        <label class="text-slate-300 font-pixel-jp text-[11px] flex items-center gap-1 cursor-pointer">
+                        <label class="text-slate-300 font-body text-[11px] flex items-center gap-1 cursor-pointer">
                             <input type="checkbox" id="mapFilterDayOnly" checked onchange="renderMapMarkers()" class="rounded border-slate-700 text-amber-500 accent-amber-500">
                             僅顯示當日行程路線
                         </label>
@@ -216,7 +216,7 @@
                     </div>
                 </div>
                 <div id="rpgMap" class="w-full h-[220px] sm:h-[280px] md:h-[340px] rounded border-2 border-amber-700/60 z-10 bg-slate-900 flex items-center justify-center">
-                    <span id="mapLoadingText" class="text-xs text-amber-300 font-pixel-jp animate-pulse">🗺️ 冒險地圖載入中...</span>
+                    <span id="mapLoadingText" class="text-xs text-amber-300 font-body animate-pulse">🗺️ 冒險地圖載入中...</span>
                 </div>
             </div>
 
@@ -243,7 +243,7 @@
                 <!-- FORM FOR TICKETS / GENERAL WISHLIST -->
                 <div id="formSideQuestTickets" class="flex gap-2 mb-2">
                     <input type="text" id="newWishinput" placeholder="輸入想吃的食物、預約提醒或備忘事項..." 
-                        class="flex-1 bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-pixel-jp"
+                        class="flex-1 bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-body"
                         onkeypress="if(event.key === 'Enter') addWishlistItem()">
                     <button onclick="addWishlistItem()" class="pixel-btn pixel-btn-blue text-xs font-bold shrink-0">
                         <i class="fa-solid fa-plus mr-1"></i> 新增
@@ -252,17 +252,17 @@
 
                 <!-- FORM FOR SHOPPING & PROXY PURCHASES -->
                 <div id="formSideQuestShopping" class="grid grid-cols-1 sm:grid-cols-4 gap-1.5 mb-2 hidden">
-                    <input type="text" id="newShopNameInput" placeholder="🛍️ 委託商品名稱 (例: Workman 外套)" class="sm:col-span-2 bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-pixel-jp">
-                    <input type="text" id="newShopReqInput" placeholder="👤 委託人 (例: 尤培霖代購/自用)" class="bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-pixel-jp">
+                    <input type="text" id="newShopNameInput" placeholder="🛍️ 委託商品名稱 (例: Workman 外套)" class="sm:col-span-2 bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-body">
+                    <input type="text" id="newShopReqInput" placeholder="👤 委託人 (例: 尤培霖代購/自用)" class="bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-100 rounded focus:outline-none focus:border-amber-400 font-body">
                     <div class="flex gap-1">
-                        <input type="number" id="newShopPriceInput" placeholder="¥ 日幣" class="w-full bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-amber-300 font-mono rounded focus:outline-none focus:border-amber-400 font-pixel-jp">
+                        <input type="number" id="newShopPriceInput" placeholder="¥ 日幣" class="w-full bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-amber-300 font-mono rounded focus:outline-none focus:border-amber-400">
                         <button onclick="addShoppingItem()" class="pixel-btn pixel-btn-gold text-xs font-bold px-2 shrink-0">
                             <i class="fa-solid fa-plus"></i> 新增
                         </button>
                     </div>
                 </div>
 
-                <div id="wishlistContainer" class="flex-1 overflow-y-auto max-h-[140px] space-y-1.5 pr-1 font-pixel-jp"></div>
+                <div id="wishlistContainer" class="flex-1 overflow-y-auto max-h-[140px] space-y-1.5 pr-1 font-body"></div>
             </div>
 
             <!-- 6. 預算表與即時匯率換算器 -->
@@ -277,7 +277,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-pixel-jp">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-body">
                     <div class="bg-slate-900/90 p-2 rounded border border-slate-700">
                         <div class="text-[10px] text-slate-400">總消費 (TWD)</div>
                         <div id="statTotalTwdMain" class="font-bold text-amber-400 font-mono text-sm mt-0.5">NT$ 0</div>
@@ -366,17 +366,17 @@
             </div>
 
             <!-- ✨ 智慧網址解析與一鍵帶入 (SMART LINK PARSER) -->
-            <div class="bg-slate-900/90 p-2.5 rounded border-2 border-amber-500/60 space-y-1.5 font-pixel-jp">
-                <div class="flex items-center justify-between text-amber-300 text-xs font-bold">
+            <div class="bg-slate-900/90 p-2.5 rounded border-2 border-amber-500/60 space-y-1.5 font-body">
+                <div class="flex items-center justify-between text-amber-300 text-xs font-bold font-pixel-jp">
                     <span class="flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-400 animate-pulse"></i> ✨ 貼上 Google Maps / IG 貼文影片網址 (智慧解析)
                     </span>
-                    <span class="text-[10px] text-slate-400">貼上網址自動填入名稱與座標</span>
+                    <span class="text-[10px] text-slate-400 font-body">貼上網址自動填入名稱與座標</span>
                 </div>
                 <div class="flex gap-1.5">
                     <input type="text" id="smartLinkInput" placeholder="貼上 Google Maps 或 IG 貼文/Reels 網址 (例: https://maps.app.goo.gl/...)" 
                         oninput="parseSmartLink(this.value)"
-                        class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-amber-300 rounded focus:outline-none focus:border-amber-400 font-pixel-jp">
+                        class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-amber-300 rounded focus:outline-none focus:border-amber-400 font-body">
                     <button onclick="parseSmartLinkBtn()" class="pixel-btn pixel-btn-gold text-xs py-1 px-3 font-bold shrink-0 flex items-center gap-1">
                         <i class="fa-solid fa-bolt"></i> 智慧帶入
                     </button>
@@ -516,7 +516,7 @@
     <div id="customAlertModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="pixel-box max-w-sm w-full p-4 rounded text-center space-y-3">
             <div id="alertIcon" class="text-3xl">📜</div>
-            <p id="alertMessage" class="text-xs text-slate-100 font-pixel-jp leading-relaxed"></p>
+            <p id="alertMessage" class="text-xs text-slate-100 font-body leading-relaxed"></p>
             <button onclick="closeCustomAlert()" class="pixel-btn pixel-btn-gold text-xs py-1 px-4">確定</button>
         </div>
     </div>
@@ -579,7 +579,7 @@
 
             <!-- ADD EXPENSE FORM -->
             <div class="bg-slate-900/90 p-3 rounded border border-slate-700 space-y-2">
-                <div class="font-bold text-amber-300 text-xs">➕ 登打新消費金額</div>
+                <div class="font-bold text-amber-300 text-xs font-pixel-jp">➕ 登打新消費金額</div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <input type="text" id="budgetTitle" placeholder="消費品項 (例：鴨 to 葱 拉麵)" class="bg-slate-950 border border-slate-700 p-1.5 rounded text-slate-100 text-xs">
                     <input type="number" id="budgetAmountJpy" placeholder="日幣金額 (例：1400 JPY)" class="bg-slate-950 border border-slate-700 p-1.5 rounded text-slate-100 text-xs font-mono">
@@ -740,7 +740,7 @@
                 </button>
             </div>
 
-            <p class="text-amber-200/90 text-xs font-pixel-jp leading-relaxed">
+            <p class="text-amber-200/90 text-xs font-body leading-relaxed">
                 歡迎來到東京 RPG 冒險手冊！請選擇您要載入的冒險行程模式：
             </p>
 
@@ -753,7 +753,7 @@
                         </span>
                         <span class="bg-amber-500/20 text-amber-300 text-[10px] px-2 py-0.5 rounded border border-amber-500/40 font-pixel-en">RECOMMENDED</span>
                     </div>
-                    <p class="text-[11px] text-slate-300 font-pixel-jp leading-normal pl-5">
+                    <p class="text-[11px] text-slate-300 font-body leading-normal pl-5">
                         載入 09/04 - 09/09 樂桃航班、打花茶屋住宿、吉卜力、哈利波特影城、《鏈鋸人》神保町朝聖、弓道與池袋/原宿爆買行程。
                     </p>
                 </button>
@@ -763,7 +763,7 @@
                     <div class="font-bold text-sky-300 text-xs font-pixel-jp flex items-center gap-2">
                         <i class="fa-solid fa-table-cells text-sky-400"></i> 2. 自己建立行程（設定日期天數 / 自訂試算表）
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs font-pixel-jp">
+                    <div class="grid grid-cols-2 gap-2 text-xs font-body">
                         <div>
                             <label class="text-sky-200 font-bold block mb-1">📅 出發日期：</label>
                             <input type="date" id="customStartDateInput" value="2026-09-04" class="w-full bg-slate-950 border border-sky-700/80 p-1.5 rounded text-sky-200 text-xs font-mono">
@@ -774,7 +774,7 @@
                         </div>
                     </div>
                     <div class="space-y-1">
-                        <label class="text-slate-300 text-[11px] font-pixel-jp block">🌐 Google 試算表 ID 或代碼 (選填)：</label>
+                        <label class="text-slate-300 text-[11px] font-body block">🌐 Google 試算表 ID 或代碼 (選填)：</label>
                         <div class="flex gap-2">
                             <input type="text" id="customSheetIdInput" placeholder="貼上 試算表/Drive 連結..." value="1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ" class="flex-1 bg-slate-950 border border-sky-700/80 p-2 rounded text-sky-200 text-xs font-mono focus:outline-none focus:border-sky-400">
                             <button onclick="selectStartupOption('custom')" class="pixel-btn pixel-btn-blue text-xs py-1.5 px-3 font-bold text-sky-200 shrink-0 flex items-center gap-1">
@@ -782,7 +782,7 @@
                             </button>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-pixel-jp pt-1">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-body pt-1">
                         <span>💡 不知道表格欄位怎麼填？</span>
                         <a href="https://docs.google.com/spreadsheets/d/1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ/copy" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline flex items-center gap-1 font-bold" title="自動開啟 Google 雲端硬碟建立您專屬的行程副本">
                             <i class="fa-solid fa-file-csv text-amber-400"></i> 建立個人 Google 雲端試算表副本 ➔
@@ -811,7 +811,7 @@
                 </button>
             </div>
 
-            <div class="space-y-2 font-pixel-jp text-xs">
+            <div class="space-y-2 font-body text-xs">
                 <div>
                     <label class="text-amber-300 font-bold block mb-1">✈️ 機票標題：</label>
                     <input type="text" id="fhModalTitle" class="w-full bg-slate-950 border border-amber-800/80 p-1.5 rounded text-amber-300">
@@ -854,7 +854,7 @@
                     <span class="text-xl">📖</span>
                     <div>
                         <h3 class="font-bold text-amber-300 text-sm md:text-base font-pixel-jp">冒險指南與操作手冊 (STRATEGY MANUAL)</h3>
-                        <p class="text-[10px] text-amber-200/80 font-pixel-jp">新手冒險者必讀！東京 RPG 行程手冊全功能操作訣竅</p>
+                        <p class="text-[10px] text-amber-200/80 font-body">新手冒險者必讀！東京 RPG 行程手冊全功能操作訣竅</p>
                     </div>
                 </div>
                 <button onclick="closeHelpModal()" class="text-amber-400 hover:text-white p-1">
@@ -882,11 +882,11 @@
             </div>
 
             <!-- TAB CONTENTS (SCROLLABLE) -->
-            <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-slate-200 font-pixel-jp leading-relaxed">
+            <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-slate-200 font-body leading-relaxed">
                 <!-- PANEL: QUESTS & MAP -->
                 <div id="helpPanel-quests" class="space-y-3">
                     <div class="bg-slate-900/90 border border-sky-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-sky-300 text-xs flex items-center gap-1.5 border-b border-sky-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-sky-300 text-xs flex items-center gap-1.5 border-b border-sky-900/60 pb-1">
                             <i class="fa-solid fa-scroll text-amber-400"></i> 1. 主線行程切換與自訂備忘
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -897,7 +897,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-amber-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-map-location-dot text-emerald-400"></i> 2. 冒險地圖與導航連動
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -909,7 +909,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-amber-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-plane-departure text-amber-400"></i> 3. 機票航班與飯店住宿資訊
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -922,7 +922,7 @@
                 <!-- PANEL: CODEX & SMART PARSER -->
                 <div id="helpPanel-codex" class="space-y-3 hidden">
                     <div class="bg-slate-900/90 border border-amber-500/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-wand-magic-sparkles text-amber-400 animate-pulse"></i> ✨ 貼上 Google Maps / IG 網址「智慧一鍵解析」
                         </div>
                         <p class="text-[11px] text-slate-300">
@@ -942,7 +942,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-slate-700 p-3 rounded space-y-2">
-                        <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5 border-b border-slate-800 pb-1">
+                        <div class="font-bold font-pixel-jp text-slate-200 text-xs flex items-center gap-1.5 border-b border-slate-800 pb-1">
                             <i class="fa-solid fa-book-bookmark text-sky-400"></i> 雲端素材庫檢索與裝備
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -956,7 +956,7 @@
                 <!-- PANEL: SIDE QUESTS & PROXY SHOPPING -->
                 <div id="helpPanel-sidequests" class="space-y-3 hidden">
                     <div class="bg-slate-900/90 border border-sky-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-sky-300 text-xs flex items-center gap-1.5 border-b border-sky-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-sky-300 text-xs flex items-center gap-1.5 border-b border-sky-900/60 pb-1">
                             <i class="fa-solid fa-ticket text-sky-400"></i> 1. 支線任務與預約備忘 (TICKETS & FEATS)
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -966,7 +966,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-amber-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-cart-shopping text-amber-400"></i> 2. 冒險者公會委託 (代購與採購清單)
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -981,7 +981,7 @@
                 <!-- PANEL: BUDGET & ALCHEMIST CALCULATOR -->
                 <div id="helpPanel-budget" class="space-y-3 hidden">
                     <div class="bg-slate-900/90 border border-amber-500/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-calculator text-amber-400"></i> 1. 🔮 鍊金術士速算盤 (RPG NUMPAD CALCULATOR)
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -993,7 +993,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-amber-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-solid fa-coins text-amber-400"></i> 2. 金幣庫記帳與匯率面板
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -1008,7 +1008,7 @@
                 <!-- PANEL: CLOUD SYNC & BACKUP -->
                 <div id="helpPanel-cloud" class="space-y-3 hidden">
                     <div class="bg-slate-900/90 border border-emerald-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-emerald-300 text-xs flex items-center gap-1.5 border-b border-emerald-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-emerald-300 text-xs flex items-center gap-1.5 border-b border-emerald-900/60 pb-1">
                             <i class="fa-solid fa-cloud text-emerald-400"></i> 1. Google 試算表純共用同步 (無需設定 Apps Script)
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
@@ -1019,7 +1019,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-amber-800/80 p-3 rounded space-y-2">
-                        <div class="font-bold text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
+                        <div class="font-bold font-pixel-jp text-amber-300 text-xs flex items-center gap-1.5 border-b border-amber-900/60 pb-1">
                             <i class="fa-brands fa-google-drive text-emerald-400"></i> 2. 旅程共用 Google Drive 雲端資料夾
                         </div>
                         <p class="text-[11px] text-slate-300">
@@ -1028,7 +1028,7 @@
                     </div>
 
                     <div class="bg-slate-900/90 border border-slate-700 p-3 rounded space-y-2">
-                        <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5 border-b border-slate-800 pb-1">
+                        <div class="font-bold font-pixel-jp text-slate-200 text-xs flex items-center gap-1.5 border-b border-slate-800 pb-1">
                             <i class="fa-solid fa-floppy-disk text-amber-400"></i> 3. 本機存檔、匯出與自訂行程
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
