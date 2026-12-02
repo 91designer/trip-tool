@@ -93,7 +93,7 @@ function renderMapMarkers() {
         const catIcon = getCategoryIcon(place.category);
         const dayIndex = activeDayPlaces.findIndex(p => String(p.id) === String(place.id));
         const isDayStep = dayIndex !== -1;
-        const stepBadge = isDayStep ? `<span class="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[10px] map-pin-number px-1 rounded-full border border-amber-200">${dayIndex + 1}</span>` : '';
+        const stepBadge = isDayStep ? `<span class="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[11px] map-pin-number px-1 rounded-full border border-amber-200">${dayIndex + 1}</span>` : '';
 
         const customIcon = L.divIcon({
             className: 'rpg-custom-pin',
