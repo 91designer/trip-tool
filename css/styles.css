@@ -142,6 +142,11 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
     background: transparent;
     border: none;
 }
+/* 地圖圖釘上的編號：DotGothic16 筆畫太細，改用 Noto Sans TC Bold (700，已由 Google Fonts 載入) */
+.map-pin-number {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
+}
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #0f172a; }
