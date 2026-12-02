@@ -1,5 +1,6 @@
 // -------------------------------------------------------------
 // 💰 BUDGET TRACKER & CURRENCY CONVERTER MODULE
+// (預設記帳資料在 js/data/trip.js；匯出功能在 budget-export.js；速算盤在 calculator.js)
 // -------------------------------------------------------------
 
 let budgetState = {
@@ -7,19 +8,6 @@ let budgetState = {
     cardFeePercent: 1.5,   // 海外刷卡手續費 %
     expenses: []           // [{ id, title, amountJpy, category, paymentMethod, day, note, timestamp }]
 };
-
-const DEFAULT_BUDGET_EXPENSES = [
-    { id: 'exp-def-1', title: '🛡️ 旅平險+不便險 (NK&亮瑜)', amountJpy: 17320, category: 'other', paymentMethod: 'card', day: 0, note: '預付 NT$ 3,780', timestamp: 1 },
-    { id: 'exp-def-2', title: '✈️ 樂桃航空來回機票', amountJpy: 154760, category: 'transport', paymentMethod: 'card', day: 1, note: '預付 NT$ 33,777', timestamp: 2 },
-    { id: 'exp-def-3', title: '🏨 飯店住宿 (5晚合計)', amountJpy: 60540, category: 'stay', paymentMethod: 'card', day: 1, note: '預付 NT$ 13,213', timestamp: 3 },
-    { id: 'exp-def-4', title: '🪄 哈利波特影城門票 + 地鐵周遊券', amountJpy: 25244, category: 'ticket', paymentMethod: 'card', day: 3, note: '預付 NT$ 5,509', timestamp: 4 },
-    { id: 'exp-def-5', title: '🏹 日式弓道體驗 (全體預約)', amountJpy: 52260, category: 'ticket', paymentMethod: 'card', day: 3, note: '預付 NT$ 11,405', timestamp: 5 },
-    { id: 'exp-def-6', title: '🔮 台場 Tyffonium VR 沉浸體驗 (4位)', amountJpy: 8800, category: 'ticket', paymentMethod: 'card', day: 2, note: '¥ 2,200 / 每人 (共 4 位)', timestamp: 6 },
-    { id: 'exp-def-7', title: '👘 淺草月見蕾絲浴衣換裝', amountJpy: 7000, category: 'shopping', paymentMethod: 'card', day: 5, note: '¥ 7,000', timestamp: 7 },
-    { id: 'exp-def-8', title: '💄 浴衣日式整體妝容設計', amountJpy: 6000, category: 'shopping', paymentMethod: 'card', day: 5, note: '¥ 6,000', timestamp: 8 },
-    { id: 'exp-def-9', title: '👘 男士日式和服/浴衣租借', amountJpy: 4000, category: 'shopping', paymentMethod: 'card', day: 5, note: '¥ 4,000', timestamp: 9 },
-    { id: 'exp-def-10', title: '📸 淺草神社外景隨行攝影 (30分鐘)', amountJpy: 12000, category: 'ticket', paymentMethod: 'card', day: 5, note: '¥ 12,000', timestamp: 10 }
-];
 
 const BUDGET_CATEGORIES = {
     food: { label: '🥩 美食佳餚', icon: '🥩' },
@@ -30,6 +18,10 @@ const BUDGET_CATEGORIES = {
     other: { label: '📦 其他雜項', icon: '📦' }
 };
 
+function getDefaultBudgetExpenses() {
+    return JSON.parse(JSON.stringify(DEFAULT_BUDGET_EXPENSES));
+}
+
 function initBudgetModule() {
     loadBudgetState();
     renderBudgetSummary();
@@ -37,7 +29,7 @@ function initBudgetModule() {
 
 function loadBudgetState() {
     try {
-        const saved = localStorage.getItem('tokyo_quest_budget');
+        const saved = localStorage.getItem(STORAGE_KEYS.budget);
         if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed.exchangeRate) budgetState.exchangeRate = parseFloat(parsed.exchangeRate);
@@ -45,20 +37,20 @@ function loadBudgetState() {
             if (Array.isArray(parsed.expenses) && parsed.expenses.length > 0) {
                 budgetState.expenses = parsed.expenses;
             } else {
-                budgetState.expenses = JSON.parse(JSON.stringify(DEFAULT_BUDGET_EXPENSES));
+                budgetState.expenses = getDefaultBudgetExpenses();
             }
         } else {
-            budgetState.expenses = JSON.parse(JSON.stringify(DEFAULT_BUDGET_EXPENSES));
+            budgetState.expenses = getDefaultBudgetExpenses();
         }
     } catch (e) {
         console.warn("Failed to load budget state:", e);
-        budgetState.expenses = JSON.parse(JSON.stringify(DEFAULT_BUDGET_EXPENSES));
+        budgetState.expenses = getDefaultBudgetExpenses();
     }
 }
 
 function saveBudgetState() {
     try {
-        localStorage.setItem('tokyo_quest_budget', JSON.stringify(budgetState));
+        localStorage.setItem(STORAGE_KEYS.budget, JSON.stringify(budgetState));
     } catch (e) {}
 }
 
@@ -265,201 +257,10 @@ function renderBudgetSummary() {
 
 function openBudgetModal() {
     initBudgetModule();
-    const modal = document.getElementById('budgetModal');
-    if (modal) modal.classList.remove('hidden');
+    showModal('budgetModal');
 }
 
 function closeBudgetModal() {
-    const modal = document.getElementById('budgetModal');
-    if (modal) modal.classList.add('hidden');
+    hideModal('budgetModal');
 }
 
-function exportBudgetCSV() {
-    if (!budgetState.expenses || budgetState.expenses.length === 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('尚無記帳資料可匯出！', '⚠️');
-        return;
-    }
-
-    let csvContent = '\uFEFF'; // UTF-8 BOM for Windows Excel
-    csvContent += '天數,消費品項,類別,支付方式,日幣金額(JPY),換算台幣(TWD)\n';
-
-    budgetState.expenses.forEach(item => {
-        const catInfo = BUDGET_CATEGORIES[item.category] || BUDGET_CATEGORIES.other;
-        const twdVal = calculateItemTwd(item.amountJpy, item.paymentMethod);
-        const dayStr = item.day ? `Day ${item.day}` : '未指定';
-        let payStr = '現金';
-        if (item.paymentMethod === 'card') payStr = `信用卡(+${budgetState.cardFeePercent}%)`;
-        else if (item.paymentMethod === 'ic') payStr = 'IC卡';
-
-        const titleEscaped = `"${(item.title || '').replace(/"/g, '""')}"`;
-        const catEscaped = `"${catInfo.label}"`;
-        const payEscaped = `"${payStr}"`;
-
-        csvContent += `${dayStr},${titleEscaped},${catEscaped},${payEscaped},${item.amountJpy},${twdVal}\n`;
-    });
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `tokyo_trip_expenses_${Date.now()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    if (typeof playSfx === 'function') playSfx('fanfare');
-    if (typeof showCustomAlert === 'function') showCustomAlert('記帳 CSV 表格已成功匯出！可在 Excel/Google 表格開啟！', '📊');
-}
-
-function copyBudgetSummaryText() {
-    if (!budgetState.expenses || budgetState.expenses.length === 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('尚無記帳資料可複製！', '⚠️');
-        return;
-    }
-
-    let sumJpy = 0;
-    let sumTwd = 0;
-    let cashTwd = 0;
-    let cardTwd = 0;
-
-    budgetState.expenses.forEach(item => {
-        const twd = calculateItemTwd(item.amountJpy, item.paymentMethod);
-        sumJpy += item.amountJpy;
-        sumTwd += twd;
-        if (item.paymentMethod === 'card') cardTwd += twd;
-        else cashTwd += twd;
-    });
-
-    let text = `💰 TOKYO RPG QUEST 記帳總覽清單\n`;
-    text += `===============================\n`;
-    text += `📊 總支出：NT$ ${sumTwd.toLocaleString()} (¥ ${sumJpy.toLocaleString()} JPY)\n`;
-    text += `💵 現金：NT$ ${cashTwd.toLocaleString()} | 💳 刷卡：NT$ ${cardTwd.toLocaleString()}\n`;
-    text += `💱 參考匯率：1 JPY = ${budgetState.exchangeRate} TWD (手續費 ${budgetState.cardFeePercent}%)\n`;
-    text += `===============================\n\n`;
-    text += `【消費明細清單】\n`;
-
-    budgetState.expenses.forEach((item, idx) => {
-        const catInfo = BUDGET_CATEGORIES[item.category] || BUDGET_CATEGORIES.other;
-        const twdVal = calculateItemTwd(item.amountJpy, item.paymentMethod);
-        const dayStr = item.day ? `D${item.day}` : '通用';
-        let payIcon = '💵';
-        if (item.paymentMethod === 'card') payIcon = '💳';
-        else if (item.paymentMethod === 'ic') payIcon = '🐧';
-
-        text += `${idx + 1}. [${dayStr} ${catInfo.icon}] ${item.title} - ¥ ${item.amountJpy.toLocaleString()} (NT$ ${twdVal.toLocaleString()}) ${payIcon}\n`;
-    });
-
-    navigator.clipboard.writeText(text).then(() => {
-        if (typeof playSfx === 'function') playSfx('fanfare');
-        if (typeof showCustomAlert === 'function') showCustomAlert('記帳文字清單已複製！可直接貼在 LINE 群組分享！', '📋');
-    }).catch(err => {
-        console.warn("Clipboard copy failed:", err);
-    });
-}
-
-// 🔮 鍊金術士速算盤與金幣匯率水晶 (ALCHEMIST'S CALCULATOR MODULE)
-let rpgCalcExpression = '';
-let rpgCalcCurrentValue = '0';
-
-function rpgCalcPress(key) {
-    if (typeof playSfx === 'function') playSfx('click');
-
-    if (key === 'AC') {
-        rpgCalcExpression = '';
-        rpgCalcCurrentValue = '0';
-    } else if (key === 'DEL') {
-        if (rpgCalcCurrentValue.length > 1) {
-            rpgCalcCurrentValue = rpgCalcCurrentValue.slice(0, -1);
-        } else {
-            rpgCalcCurrentValue = '0';
-        }
-    } else if (key === '=') {
-        evaluateRpgCalcExpression();
-    } else if (['+', '-', '*', '/'].includes(key)) {
-        if (rpgCalcCurrentValue !== '0' || rpgCalcExpression !== '') {
-            rpgCalcExpression += (rpgCalcExpression ? ' ' : '') + rpgCalcCurrentValue + ' ' + key;
-            rpgCalcCurrentValue = '0';
-        }
-    } else {
-        // Digits or dot
-        if (key === '.' && rpgCalcCurrentValue.includes('.')) return;
-        if (rpgCalcCurrentValue === '0' && key !== '.') {
-            rpgCalcCurrentValue = key;
-        } else {
-            rpgCalcCurrentValue += key;
-        }
-    }
-
-    updateRpgCalcDisplay();
-}
-
-function evaluateRpgCalcExpression() {
-    try {
-        let fullExpr = (rpgCalcExpression ? rpgCalcExpression + ' ' : '') + rpgCalcCurrentValue;
-        if (/^[0-9\s\+\-\*\/\.]*$/.test(fullExpr)) {
-            let evalResult = Function('"use strict"; return (' + fullExpr + ')')();
-            if (!isNaN(evalResult) && isFinite(evalResult)) {
-                rpgCalcCurrentValue = String(Math.round(evalResult));
-                rpgCalcExpression = '';
-            }
-        }
-    } catch(e) {
-        console.warn("Calc eval error:", e);
-    }
-}
-
-function handleRpgCalcDirectInput(val) {
-    rpgCalcCurrentValue = val.replace(/[^0-9\.]/g, '') || '0';
-    updateRpgCalcDisplay();
-}
-
-function updateRpgCalcDisplay() {
-    const exprEl = document.getElementById('rpgCalcExprDisplay');
-    const jpyDisplayEl = document.getElementById('rpgCalcJpyDisplay');
-    const twdDisplayEl = document.getElementById('quickCalcResultTwd');
-    const rateDisplayEl = document.getElementById('quickCalcRateDisplay');
-
-    if (exprEl) exprEl.textContent = (rpgCalcExpression || '') + (rpgCalcCurrentValue ? (rpgCalcExpression ? ' ' : '') + rpgCalcCurrentValue : '0');
-    if (jpyDisplayEl && document.activeElement !== jpyDisplayEl) jpyDisplayEl.value = rpgCalcCurrentValue;
-
-    const jpyVal = parseFloat(rpgCalcCurrentValue) || 0;
-    const rate = (typeof budgetState !== 'undefined' && budgetState.exchangeRate) ? budgetState.exchangeRate : 0.215;
-    const fee = (typeof budgetState !== 'undefined' && budgetState.cardFeePercent) ? budgetState.cardFeePercent : 1.5;
-    const twdVal = Math.round(jpyVal * rate * (1 + fee / 100));
-
-    if (twdDisplayEl) twdDisplayEl.textContent = `NT$ ${twdVal.toLocaleString()}`;
-    if (rateDisplayEl) rateDisplayEl.textContent = rate.toString();
-}
-
-function addQuickCalcToExpenses() {
-    const jpy = parseFloat(rpgCalcCurrentValue) || 0;
-    if (jpy <= 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('請先試算或輸入有效的日幣金額！', '⚠️');
-        return;
-    }
-
-    if (typeof budgetState !== 'undefined' && Array.isArray(budgetState.expenses)) {
-        const rate = budgetState.exchangeRate || 0.215;
-        const fee = budgetState.cardFeePercent || 1.5;
-        const twd = Math.round(jpy * rate * (1 + fee / 100));
-
-        budgetState.expenses.push({
-            id: 'exp-quick-' + Date.now(),
-            title: `🔮 鍊金速算物資 (¥ ${jpy.toLocaleString()})`,
-            amountJpy: jpy,
-            category: 'shopping',
-            paymentMethod: 'card',
-            day: (typeof currentSelectedDay !== 'undefined') ? currentSelectedDay : 0,
-            note: '由鍊金術士速算盤一鍵寫入',
-            timestamp: Date.now()
-        });
-
-        saveBudgetState();
-        renderBudgetSummary();
-        rpgCalcExpression = '';
-        rpgCalcCurrentValue = '0';
-        updateRpgCalcDisplay();
-
-        if (typeof playSfx === 'function') playSfx('coin');
-        if (typeof showCustomAlert === 'function') showCustomAlert(`已將 ¥${jpy.toLocaleString()} (約 NT$${twd.toLocaleString()}) 寫入金幣庫！`, '💰');
-    }
-}

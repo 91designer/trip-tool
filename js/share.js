@@ -3,13 +3,11 @@
 // -------------------------------------------------------------
 
 function openShareModal() {
-    const modal = document.getElementById('shareModal');
-    if (modal) modal.classList.remove('hidden');
+    showModal('shareModal');
 }
 
 function closeShareModal() {
-    const modal = document.getElementById('shareModal');
-    if (modal) modal.classList.add('hidden');
+    hideModal('shareModal');
 }
 
 // ⚡ 短網址縮短服務 API 轉換器 (TinyURL / Client-side fallback)

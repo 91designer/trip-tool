@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
-    <!-- Tailwind CSS CDN (deferred loading) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS CDN (版本固定在 3.4.17) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Retro Pixel & Noto Sans Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Fonts：像素風標題字 DotGothic16 + 內文 Noto Sans TC (只載入這兩套) -->
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Leaflet CSS for Interactive Map -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -31,14 +31,33 @@
     <!-- Leaflet JS (deferred) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 
-    <!-- Modular Functional JavaScript Files (deferred) -->
+    <!-- 功能腳本 (全部 defer，依序載入；順序有依賴關係，請勿隨意調換) -->
+    <!-- 1. 設定與資料 -->
     <script src="js/config.js" defer></script>
+    <script src="js/data/trip.js" defer></script>
+    <script src="js/data/tokyo-spots.js" defer></script>
+    <script src="js/state.js" defer></script>
+    <script src="js/utils.js" defer></script>
+    <!-- 2. 核心功能 -->
     <script src="js/audio.js" defer></script>
     <script src="js/storage.js" defer></script>
-    <script src="js/sheets.js" defer></script>
+    <script src="js/sheets/sync.js" defer></script>
+    <script src="js/sheets/parser.js" defer></script>
+    <script src="js/sheets/settings.js" defer></script>
     <script src="js/map.js" defer></script>
-    <script src="js/ui.js" defer></script>
+    <!-- 3. 畫面 (UI) -->
+    <script src="js/ui/common.js" defer></script>
+    <script src="js/ui/places.js" defer></script>
+    <script src="js/ui/itinerary.js" defer></script>
+    <script src="js/ui/add-place.js" defer></script>
+    <script src="js/ui/sidequests.js" defer></script>
+    <script src="js/ui/startup.js" defer></script>
+    <script src="js/ui/flight-hotel.js" defer></script>
+    <script src="js/ui/help.js" defer></script>
+    <!-- 4. 記帳、分享與啟動 -->
     <script src="js/budget.js" defer></script>
+    <script src="js/budget-export.js" defer></script>
+    <script src="js/calculator.js" defer></script>
     <script src="js/share.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
@@ -82,7 +101,7 @@
             <button onclick="openSheetSettingsModal()" class="pixel-btn text-xs py-1.5 px-2 text-slate-300 border-slate-500" title="雲端資料庫與連線設定">
                 <i class="fa-solid fa-gear"></i>
             </button>
-            <a id="googleDriveFolderBtn" href="https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link" target="_blank" class="pixel-btn text-xs py-1.5 px-2.5 text-emerald-300 border-emerald-500 font-bold flex items-center gap-1" title="開啟旅程共用 Google Drive 雲端資料夾 (機票/飯店/憑證/照片)">
+            <a id="googleDriveFolderBtn" href="https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link" target="_blank" rel="noopener noreferrer" class="pixel-btn text-xs py-1.5 px-2.5 text-emerald-300 border-emerald-500 font-bold flex items-center gap-1" title="開啟旅程共用 Google Drive 雲端資料夾 (機票/飯店/憑證/照片)">
                 <i class="fa-brands fa-google-drive text-emerald-400"></i> 雲端資料夾
             </a>
 
@@ -122,7 +141,7 @@
                             <i class="fa-solid fa-cloud text-sky-400"></i>
                             🌐 雲端素材庫與冒險圖鑑 (CLOUD CODEX)
                         </h2>
-                        <a id="codexSheetBtn" href="https://docs.google.com/spreadsheets/d/1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ/edit" target="_blank" class="text-[10px] px-2 py-0.5 bg-emerald-950 text-emerald-300 font-pixel-jp border border-emerald-600/80 rounded hover:bg-emerald-900 flex items-center gap-1 font-bold" title="開啟雲端 Google 試算表直接編輯或新增景點">
+                        <a id="codexSheetBtn" href="https://docs.google.com/spreadsheets/d/1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ/edit" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2 py-0.5 bg-emerald-950 text-emerald-300 font-pixel-jp border border-emerald-600/80 rounded hover:bg-emerald-900 flex items-center gap-1 font-bold" title="開啟雲端 Google 試算表直接編輯或新增景點">
                             <i class="fa-solid fa-file-excel text-emerald-400"></i> 開啟雲端試算表
                         </a>
                     </div>
@@ -465,7 +484,7 @@
                 <label class="block text-slate-300">2. Google Drive 旅程共用雲端資料夾網址 (擺放憑證/飯店/照片)：</label>
                 <div class="flex gap-2">
                     <input type="text" id="driveFolderUrlInput" class="flex-1 bg-slate-900 border border-slate-700 p-2 rounded text-slate-100 font-mono text-[11px]" value="https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link" placeholder="https://drive.google.com/drive/folders/...">
-                    <a id="modalDriveFolderLink" href="https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link" target="_blank" class="pixel-btn pixel-btn-green text-xs shrink-0 flex items-center gap-1">
+                    <a id="modalDriveFolderLink" href="https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn-green text-xs shrink-0 flex items-center gap-1">
                         <i class="fa-brands fa-google-drive"></i> 開啟資料夾
                     </a>
                 </div>
@@ -485,7 +504,7 @@
             </div>
 
             <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
-                <a id="sheetDirectLink" href="#" target="_blank" class="text-sky-400 hover:underline flex items-center gap-1">
+                <a id="sheetDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline flex items-center gap-1">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> 在新分頁開啟原試算表
                 </a>
                 <button onclick="closeSheetSettingsModal()" class="pixel-btn text-xs py-1 px-3">關閉</button>

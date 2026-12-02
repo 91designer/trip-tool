@@ -23,7 +23,7 @@ function initApp() {
     // 🛡️ 首次開啟網頁時彈出選擇懸浮視窗 (載入現有安排 / 自己建立行程)
     setTimeout(() => {
         try {
-            if (!localStorage.getItem('tokyo_quest_startup_chosen')) {
+            if (!localStorage.getItem(STORAGE_KEYS.startupChosen)) {
                 if (typeof openStartupChoiceModal === 'function') openStartupChoiceModal();
             }
         } catch(e){}
