@@ -197,4 +197,23 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
+
+    /* 手機內文：Noto Sans TC 至少 14px、行高 1.5（蓋過 Tailwind text-xs / text-[11px] / text-[10px]） */
+    .font-body,
+    .itinerary-note-input {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+    }
+    /* 內文容器裡的清單、品名等後代（排除按鈕、數字、像素標題字） */
+    .font-body :not(button):not(.pixel-btn):not(.font-mono):not(.font-pixel-jp):not(.font-pixel-en):not(i) {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+    }
+    input:not([type="number"]):not([type="date"]):not([type="checkbox"]):not([type="range"]):not(.font-mono):not(.font-pixel-jp):not(.font-pixel-en),
+    textarea:not(.font-mono),
+    select:not(.font-mono):not(.font-pixel-jp):not(.font-pixel-en),
+    label:not(.font-pixel-jp):not(.font-pixel-en) {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+    }
 }
