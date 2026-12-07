@@ -74,6 +74,14 @@ function loadSavedState() {
         window.flightHotelInfo = parseSavedJson(savedFlightHotel, getOfficialDefaultFlightHotelInfo);
         window.tripConfig = parseSavedJson(savedTripConfig, getOfficialDefaultTripConfig);
         window.shoppingList = parseSavedJson(savedShoppingList, getOfficialDefaultShoppingList);
+        // 舊版預設採購清單含有真實人名：把還留在使用者瀏覽器裡的「舊預設項目」移除 (使用者自己新增的項目不動)
+        if (Array.isArray(window.shoppingList)) {
+            const before = window.shoppingList.length;
+            window.shoppingList = window.shoppingList.filter(item => !(item && LEGACY_DEFAULT_SHOPPING_IDS.includes(item.id)));
+            if (window.shoppingList.length !== before) saveData();
+        } else {
+            window.shoppingList = getOfficialDefaultShoppingList();
+        }
 
         if (savedSheetId) googleSheetId = savedSheetId;
         if (savedScriptUrl) googleAppsScriptUrl = savedScriptUrl;
@@ -95,7 +103,7 @@ function restoreDefaultData() {
     if (typeof closeSheetSettingsModal === 'function') closeSheetSettingsModal();
     if (typeof playSfx === 'function') playSfx('fanfare');
     if (typeof showCustomAlert === 'function') {
-        showCustomAlert('已重置恢復預設的東京 6 日官方原廠冒險行程與景點！（原廠範本已被完整還原）', '↺');
+        showCustomAlert('已恢復為內建的東京 6 日範本行程與景點。', '↺');
     }
 }
 

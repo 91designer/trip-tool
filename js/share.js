@@ -10,8 +10,12 @@ function closeShareModal() {
     hideModal('shareModal');
 }
 
-// ⚡ 短網址縮短服務 API 轉換器 (TinyURL / Client-side fallback)
+// ⚡ 短網址縮短服務 (第三方 TinyURL)
+// 傳出完整網址之前必須先取得使用者同意 (js/privacy.js)；不同意就直接回傳原網址，不會連線 TinyURL。
+// 回傳 { url, shortened }：shortened=false 代表使用的是完整長網址 (使用者拒絕或服務失敗)。
 async function getShortUrl(longUrl) {
+    const agreed = await requestConsent('shortlink');
+    if (!agreed) return { url: longUrl, shortened: false, declined: true };
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -21,12 +25,30 @@ async function getShortUrl(longUrl) {
         clearTimeout(timeoutId);
         if (res.ok) {
             const shortUrl = await res.text();
-            if (shortUrl && shortUrl.startsWith('http')) return shortUrl.trim();
+            if (shortUrl && shortUrl.startsWith('http')) return { url: shortUrl.trim(), shortened: true };
         }
     } catch(e) {
-        console.warn("Short URL service bypassed, using standard URL:", e);
+        console.warn("Short URL service failed, using standard URL:", e);
     }
-    return longUrl;
+    return { url: longUrl, shortened: false };
+}
+
+// 複製網址到剪貼簿；複製失敗時改用 prompt 讓使用者手動複製。
+// 因為舊的 showCustomAlert 未定義，這裡用自己的提示對話框回報結果。
+async function copyShareUrl(result, kindLabel, promptText) {
+    let copied = false;
+    try {
+        await navigator.clipboard.writeText(result.url);
+        copied = true;
+    } catch (e) {
+        prompt(promptText, result.url);
+    }
+    const lines = [];
+    if (copied) lines.push(`已把${kindLabel}複製到剪貼簿。`);
+    if (result.shortened) lines.push('這是透過第三方 TinyURL 產生的短網址。');
+    else if (result.declined) lines.push('你沒有同意使用 TinyURL，所以複製的是完整長網址（不會經過第三方）。');
+    else lines.push('短網址服務暫時無法使用，所以複製的是完整長網址。');
+    if (copied) await showNotice('已複製', lines, '📋');
 }
 
 // 1. Google 雲端硬碟 (Google Sheet) 伺服器一鍵連線短網址
@@ -36,15 +58,8 @@ async function copyGoogleDriveCloudLink() {
         const baseUrl = `${window.location.origin}${window.location.pathname}`;
         const cloudUrl = `${baseUrl}?sheet=${sheetId}`;
         
-        const finalUrl = await getShortUrl(cloudUrl);
-
-        navigator.clipboard.writeText(finalUrl).then(() => {
-            if (typeof showCustomAlert === 'function') {
-                showCustomAlert(`成功複製 Google 雲端伺服器連線短網址！\n\n網址：${finalUrl}\n\n只要將此短連結傳給朋友，朋友點開即會自動連線至您的 Google 雲端硬碟試算表，自動載入最新行程與地圖！`, '🌐');
-            }
-        }).catch(() => {
-            prompt('請複製下方 Google 雲端連線短網址傳給朋友：', finalUrl);
-        });
+        const result = await getShortUrl(cloudUrl);
+        await copyShareUrl(result, '雲端連線網址（朋友點開後會連線到你的 Google 試算表）', '請複製下方 Google 雲端連線網址傳給朋友：');
     } catch(e) {
         console.error("Cloud URL error:", e);
     }
@@ -62,20 +77,11 @@ async function copyShareableLink() {
         const encodedStr = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
         const shareUrl = `${window.location.origin}${window.location.pathname}#share=${encodedStr}`;
 
-        const finalUrl = await getShortUrl(shareUrl);
-
-        navigator.clipboard.writeText(finalUrl).then(() => {
-            if (typeof showCustomAlert === 'function') {
-                showCustomAlert(`已成功將專屬行程數據快照短網址複製至剪貼簿！\n\n網址：${finalUrl}\n\n包含您所有自訂的 6 日景點與路線，可以直接傳送給夥伴開啟！`, '🔗');
-            }
-        }).catch(() => {
-            prompt('請複製下方短網址分享給朋友：', finalUrl);
-        });
+        const result = await getShortUrl(shareUrl);
+        await copyShareUrl(result, '行程快照網址（內含你目前的景點與行程內容）', '請複製下方網址分享給朋友：');
     } catch(e) {
         console.error("Failed to generate share URL:", e);
-        if (typeof showCustomAlert === 'function') {
-            showCustomAlert('行程資料較龐大，建議使用「🌐 複製 Google 雲端連線網址」或「📋 複製文字版行程」進行分享！', '💡');
-        }
+        showNotice('無法產生快照網址', ['行程資料較龐大，建議改用「複製 Google 雲端連線網址」或「複製文字版行程」分享。'], '💡');
     }
 }
 
@@ -103,9 +109,7 @@ function copyTextItinerary() {
         text += `✨ 祝冒險順利！整理自 東京冒險攻略手冊 RPG Guide`;
 
         navigator.clipboard.writeText(text).then(() => {
-            if (typeof showCustomAlert === 'function') {
-                showCustomAlert('已成功將文字版行程複製至剪貼簿！可以直接貼上至 LINE、微信或 Messenger 群組與夥伴討論！', '📋');
-            }
+            showNotice('已複製', ['已把文字版行程複製到剪貼簿，可以直接貼到 LINE、微信或 Messenger。'], '📋');
         }).catch(() => {
             prompt('請複製下方文字行程：', text);
         });

@@ -54,7 +54,7 @@ function renderWishlist() {
     if (completionEl) completionEl.textContent = `${doneCount}/${window.wishlist.length} DONE`;
 
     if (window.wishlist.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-500 font-body text-xs border border-dashed border-slate-800 rounded">🗡️ 尚無支線任務，歡迎輸入想吃的美食或採購清單！</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-slate-400 font-body text-xs border border-dashed border-slate-800 rounded">🗡️ 尚無支線任務，歡迎輸入想吃的美食或採購清單！</div>`;
         return;
     }
 
@@ -71,23 +71,23 @@ function renderWishlist() {
                 class="bg-slate-900 border border-slate-700/70 p-2 rounded flex items-center justify-between gap-2 text-xs hover:border-slate-500 transition cursor-grab active:cursor-grabbing group">
                 
                 <div class="flex items-center gap-2 flex-1 min-w-0">
-                    <span class="text-slate-600 group-hover:text-amber-400 font-bold select-none cursor-grab text-xs" title="按住拖曳排序">⣿</span>
-                    <label class="flex items-center gap-2 flex-1 cursor-pointer truncate ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">
-                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWishlistItem(${idx})" class="rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0">
+                    <span class="text-slate-400 group-hover:text-amber-400 font-bold select-none cursor-grab text-xs" title="按住拖曳排序（鍵盤請用右側的上移 / 下移按鈕）" aria-hidden="true">⣿</span>
+                    <label class="flex items-center gap-2 flex-1 cursor-pointer truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-200'}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWishlistItem(${idx})" class="w-5 h-5 rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0">
                         <span class="truncate font-body">${item.text}</span>
                     </label>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
                     <div class="flex flex-col gap-0.5">
-                        <button onclick="moveWishlistItem(${idx}, ${idx - 1})" class="${isFirst ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-500'} p-0.5 text-[8px]" ${isFirst ? 'disabled' : ''} title="向上移動">
+                        <button onclick="moveWishlistItem(${idx}, ${idx - 1})" class="${isFirst ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} w-6 h-6 flex items-center justify-center text-[10px]" ${isFirst ? 'disabled' : ''} title="向上移動" aria-label="${escapeAttr(`把「${item.text}」往前移一位`)}">
                             <i class="fa-solid fa-chevron-up"></i>
                         </button>
-                        <button onclick="moveWishlistItem(${idx}, ${idx + 1})" class="${isLast ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-500'} p-0.5 text-[8px]" ${isLast ? 'disabled' : ''} title="向下移動">
+                        <button onclick="moveWishlistItem(${idx}, ${idx + 1})" class="${isLast ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} w-6 h-6 flex items-center justify-center text-[10px]" ${isLast ? 'disabled' : ''} title="向下移動" aria-label="${escapeAttr(`把「${item.text}」往後移一位`)}">
                             <i class="fa-solid fa-chevron-down"></i>
                         </button>
                     </div>
-                    <button onclick="deleteWishlistItem(${idx})" class="text-slate-500 hover:text-rose-400 p-1 ml-0.5" title="刪除任務">
+                    <button onclick="deleteWishlistItem(${idx})" class="text-slate-400 hover:text-rose-400 w-6 h-6 flex items-center justify-center ml-0.5" title="刪除任務" aria-label="${escapeAttr(`刪除任務：${item.text}`)}">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -106,6 +106,8 @@ function switchSideQuestTab(tabName) {
     sideQuestActiveTab = tabName;
     const tabTickets = document.getElementById('tabSideQuestTickets');
     const tabShopping = document.getElementById('tabSideQuestShopping');
+    if (tabTickets) tabTickets.setAttribute('aria-pressed', String(tabName === 'tickets'));
+    if (tabShopping) tabShopping.setAttribute('aria-pressed', String(tabName !== 'tickets'));
     const formTickets = document.getElementById('formSideQuestTickets');
     const formShopping = document.getElementById('formSideQuestShopping');
 
@@ -157,7 +159,7 @@ function renderShoppingList() {
         return `
             <div class="bg-slate-900 border border-slate-700/80 p-2 rounded flex items-center justify-between gap-2 text-xs hover:border-amber-500/60 transition group">
                 <div class="flex items-center gap-2 flex-1 min-w-0">
-                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem(${idx})" class="rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0 cursor-pointer">
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem(${idx})" aria-label="${escapeAttr(`已購買：${item.name}`)}" class="w-5 h-5 rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0 cursor-pointer">
                     <div class="flex-1 min-w-0 flex items-center gap-1.5 flex-wrap ${item.done ? 'line-through text-slate-500' : 'text-slate-100'}">
                         <span class="font-bold truncate">${item.name}</span>
                         ${reqBadge}
@@ -166,10 +168,10 @@ function renderShoppingList() {
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="pushShoppingToBudget(${idx})" class="pixel-btn text-[9px] py-0.5 px-1.5 text-amber-300 hover:text-amber-200" title="一鍵轉入記帳總覽">
+                    <button onclick="pushShoppingToBudget(${idx})" class="pixel-btn text-[10px] py-1 px-1.5 text-amber-300 hover:text-amber-200" title="一鍵轉入記帳總覽" aria-label="${escapeAttr(`轉記帳：${item.name}`)}">
                         💰 轉記帳
                     </button>
-                    <button onclick="deleteShoppingItem(${idx})" class="text-slate-500 hover:text-rose-400 p-1" title="刪除採購項目">
+                    <button onclick="deleteShoppingItem(${idx})" class="text-slate-400 hover:text-rose-400 w-6 h-6 flex items-center justify-center" title="刪除採購項目" aria-label="${escapeAttr(`刪除採購項目：${item.name}`)}">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>

@@ -17,7 +17,7 @@ function renderDayTabs() {
     for (let d = 1; d <= totalDays; d++) {
         const isActive = d === currentDay;
         const btnClass = isActive ? DAY_TAB_ACTIVE_CLASS : DAY_TAB_INACTIVE_CLASS;
-        html += `<button onclick="playSfx('click'); selectDay(${d})" id="dayBtn-${d}" class="${btnClass}">D${d}</button>`;
+        html += `<button onclick="playSfx('click'); selectDay(${d})" id="dayBtn-${d}" class="${btnClass}" aria-label="D${d}（第 ${d} 天）" aria-pressed="${isActive}">D${d}</button>`;
     }
     container.innerHTML = html;
 }
@@ -29,6 +29,7 @@ function selectDay(day) {
         const btn = document.getElementById(`dayBtn-${d}`);
         if (btn) {
             btn.className = (d === day) ? DAY_TAB_ACTIVE_CLASS : DAY_TAB_INACTIVE_CLASS;
+            btn.setAttribute('aria-pressed', String(d === day));
         }
     }
     
@@ -102,7 +103,7 @@ function renderItinerary() {
 
     if (dayItems.length === 0) {
         container.innerHTML = `
-            <div class="text-center py-8 text-slate-500 font-body text-xs border-2 border-dashed border-slate-800 rounded">
+            <div class="text-center py-8 text-slate-400 font-body text-xs border-2 border-dashed border-slate-800 rounded">
                 🛡️ 第 ${currentDay} 天尚未裝備任何景點，請從左側素材庫或地圖新增！
             </div>
         `;
@@ -127,7 +128,7 @@ function renderItinerary() {
                 class="bg-slate-900 border border-sky-800/80 p-2 rounded flex items-center justify-between gap-2 hover:border-sky-500 transition cursor-grab active:cursor-grabbing group">
                 
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <span class="text-slate-500 group-hover:text-amber-400 font-bold select-none text-sm cursor-grab" title="按住拖曳排序">⣿</span>
+                    <span class="text-slate-400 group-hover:text-amber-400 font-bold select-none text-sm cursor-grab" title="按住拖曳排序（鍵盤請用右側的上移 / 下移按鈕）" aria-hidden="true">⣿</span>
                     
                     <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-pixel-en font-bold text-[10px] flex items-center justify-center shrink-0">
                         ${index + 1}
@@ -142,27 +143,28 @@ function renderItinerary() {
                             onchange="updateItineraryNote(${index}, this.value)"
                             onclick="event.stopPropagation()"
                             class="itinerary-note-input mt-0.5"
+                            aria-label="${escapeAttr(`第 ${index + 1} 站「${displayName}」的備註`)}"
                             title="主線行程藍色備註（可自由點擊編輯）">
                     </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0 text-xs font-pixel-jp">
                     <div class="flex flex-col gap-0.5">
-                        <button onclick="moveItineraryItem(${index}, ${index - 1})" class="${isFirst ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} p-0.5 text-[9px]" ${isFirst ? 'disabled' : ''} title="向上移動">
+                        <button onclick="moveItineraryItem(${index}, ${index - 1})" class="${isFirst ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} w-6 h-6 flex items-center justify-center text-[10px]" ${isFirst ? 'disabled' : ''} title="向上移動" aria-label="${escapeAttr(`把「${displayName}」往前移一位`)}">
                             <i class="fa-solid fa-chevron-up"></i>
                         </button>
-                        <button onclick="moveItineraryItem(${index}, ${index + 1})" class="${isLast ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} p-0.5 text-[9px]" ${isLast ? 'disabled' : ''} title="向下移動">
+                        <button onclick="moveItineraryItem(${index}, ${index + 1})" class="${isLast ? 'opacity-20 cursor-not-allowed' : 'hover:text-amber-300 text-slate-400'} w-6 h-6 flex items-center justify-center text-[10px]" ${isLast ? 'disabled' : ''} title="向下移動" aria-label="${escapeAttr(`把「${displayName}」往後移一位`)}">
                             <i class="fa-solid fa-chevron-down"></i>
                         </button>
                     </div>
 
-                    <button onclick="focusMapOnPlace('${safeId}')" class="pixel-btn text-[10px] py-0.5 px-1.5 text-sky-300" title="在地圖上定位">
+                    <button onclick="focusMapOnPlace('${safeId}')" class="pixel-btn text-[10px] py-1 px-1.5 text-sky-300" title="在地圖上定位" aria-label="${escapeAttr(`在地圖上定位「${displayName}」`)}">
                         🎯 定位
                     </button>
-                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="pixel-btn text-[10px] py-0.5 px-1.5 text-emerald-400">
+                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="pixel-btn text-[10px] py-1 px-1.5 text-emerald-400" aria-label="${escapeAttr(`用 Google 地圖導航到「${displayName}」（開啟新分頁）`)}">
                         📍 導航
                     </a>
-                    <button onclick="removeFromItinerary('${safeId}')" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="從行程移除">
+                    <button onclick="removeFromItinerary('${safeId}')" class="text-slate-400 hover:text-rose-400 text-xs w-6 h-6 flex items-center justify-center" title="從行程移除" aria-label="${escapeAttr(`把「${displayName}」從行程移除`)}">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>

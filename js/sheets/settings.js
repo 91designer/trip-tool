@@ -26,11 +26,11 @@ function openSheetSettingsModal() {
     if (driveUrlInput) driveUrlInput.value = googleDriveFolderUrl || DEFAULT_DRIVE_FOLDER_URL;
 
     updateDriveFolderLinks();
-    if (modal) modal.classList.remove('hidden');
+    if (modal) showModal('sheetSettingsModal');
 }
 
 function closeSheetSettingsModal() {
-    document.getElementById('sheetSettingsModal')?.classList.add('hidden');
+    hideModal('sheetSettingsModal');
 }
 
 function testAndSaveSheetUrl() {

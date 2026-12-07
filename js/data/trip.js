@@ -98,21 +98,16 @@ const DEFAULT_TRIP_CONFIG = {
 };
 
 // 🛍️ 採購與代購支線任務預設資料 (SHOPPING & PROXY PURCHASES DATASET)
-const DEFAULT_SHOPPING_LIST = [
-    { id: 'shop-0', name: '💊 ORIHIRO DHA+EPA 魚油軟膠囊 180粒', requester: 'BRYAN代購', priceJpy: 2200, done: false },
-    { id: 'shop-roger-1', name: '💊 DHC 強效瑪卡 20日分 60粒', requester: 'roger代購', priceJpy: 2200, done: false },
-    { id: 'shop-roger-2', name: '💊 DHC 魚油 60粒', requester: 'Roger代購', priceJpy: 1800, done: false },
-    { id: 'shop-miau-1', name: '🐰 KIDDY LAND 褲褲兔 (おぱんちゅうさぎ) 周邊', requester: '喵喵代購', priceJpy: 2200, done: false },
-    { id: 'shop-ypl-1', name: '💊 大正百保能 GOLD A 綜合感冒藥微粒 (粉末) 44包', requester: '尤培霖代購', priceJpy: 1580, done: false },
-    { id: 'shop-ypl-2', name: '🌀 TAKARA TOMY BEYBLADE X BX-00 鈷藍龍 2-60C 黑色限定版', requester: '尤培霖代購', priceJpy: 2420, done: false },
-    { id: 'shop-ypl-3', name: '🌀 TAKARA TOMY BEYBLADE X BX-34 鈷藍龍 2-60C', requester: '尤培霖代購', priceJpy: 1980, done: false },
-    { id: 'shop-ypl-4', name: '🌀 TAKARA TOMY BEYBLADE X BX-23 鳳凰飛翼 9-60GF', requester: '尤培霖代購', priceJpy: 1980, done: false },
-    { id: 'shop-ypl-5', name: '🌀 TAKARA TOMY BEYBLADE X UX-11 衝擊巨龍 9-60LR', requester: '尤培霖代購', priceJpy: 2420, done: false }
-];
+// 預設為「空清單」：公開網站不放任何真實人名或個人委託；使用者自己在畫面上新增。
+const DEFAULT_SHOPPING_LIST = [];
+
+// 舊版預設清單的項目 id。舊版曾把它們存進使用者瀏覽器的 localStorage，
+// 載入時 (js/storage.js) 會把「仍在清單裡的這些舊預設項目」移除，使用者自己新增的項目不受影響。
+const LEGACY_DEFAULT_SHOPPING_IDS = ['shop-0', 'shop-roger-1', 'shop-roger-2', 'shop-miau-1', 'shop-ypl-1', 'shop-ypl-2', 'shop-ypl-3', 'shop-ypl-4', 'shop-ypl-5'];
 
 // 💰 記帳預設資料 (預付費用)
 const DEFAULT_BUDGET_EXPENSES = [
-    { id: 'exp-def-1', title: '🛡️ 旅平險+不便險 (NK&亮瑜)', amountJpy: 17320, category: 'other', paymentMethod: 'card', day: 0, note: '預付 NT$ 3,780', timestamp: 1 },
+    { id: 'exp-def-1', title: '🛡️ 旅平險+不便險', amountJpy: 17320, category: 'other', paymentMethod: 'card', day: 0, note: '預付 NT$ 3,780', timestamp: 1 },
     { id: 'exp-def-2', title: '✈️ 樂桃航空來回機票', amountJpy: 154760, category: 'transport', paymentMethod: 'card', day: 1, note: '預付 NT$ 33,777', timestamp: 2 },
     { id: 'exp-def-3', title: '🏨 飯店住宿 (5晚合計)', amountJpy: 60540, category: 'stay', paymentMethod: 'card', day: 1, note: '預付 NT$ 13,213', timestamp: 3 },
     { id: 'exp-def-4', title: '🪄 哈利波特影城門票 + 地鐵周遊券', amountJpy: 25244, category: 'ticket', paymentMethod: 'card', day: 3, note: '預付 NT$ 5,509', timestamp: 4 },

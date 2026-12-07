@@ -1,0 +1,11 @@
+{
+  "name": "trip-tool",
+  "private": true,
+  "description": "東京冒險攻略手冊：靜態網站。只有 Tailwind CSS 需要編譯（輸出的 css/tailwind.css 會一起提交）。",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

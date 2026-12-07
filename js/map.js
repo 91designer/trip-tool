@@ -29,7 +29,7 @@ function initRpgMap() {
         });
 
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
             maxZoom: 18,
             subdomains: 'abcd'
         }).addTo(mapInstance);
@@ -119,19 +119,24 @@ function renderMapMarkers() {
                 <p class="text-sky-300 text-[10px] truncate">${place.sub || ''}</p>
                 <p class="text-slate-300 text-[11px] line-clamp-2 leading-relaxed">${place.desc || ''}</p>
                 <div class="pt-1.5 flex items-center justify-between border-t border-slate-700">
-                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline text-[10px] font-bold font-pixel-jp">
+                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline text-[10px] font-bold font-pixel-jp inline-block py-1">
                         📍 Google Map 導航
                     </a>
                     <div class="flex gap-1 font-pixel-en">
-                        ${[1,2,3,4,5,6].map(d => `<button onclick="addToItinerary('${safeId}', ${d})" class="px-1 py-0.5 ${currentDay === d ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-amber-900 text-amber-200'} border border-amber-500 rounded text-[9px]">D${d}</button>`).join('')}
+                        ${[1,2,3,4,5,6].map(d => `<button onclick="addToItinerary('${safeId}', ${d})" aria-label="D${d}：加入第 ${d} 天行程" class="min-w-[24px] min-h-[24px] px-1 py-0.5 ${currentDay === d ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-amber-900 text-amber-200'} border border-amber-500 rounded text-[10px]">D${d}</button>`).join('')}
                     </div>
                 </div>
             </div>
         `;
 
-        const marker = L.marker([place.lat, place.lng], { icon: customIcon }).bindPopup(popupHtml);
+        // title / alt：讓螢幕閱讀器與鍵盤使用者知道每個圖釘是哪個景點 (Leaflet 的圖釘預設可用 Tab 聚焦、Enter 開啟)
+        const pinLabel = isDayStep ? `第 ${dayIndex + 1} 站：${place.name}` : place.name;
+        const marker = L.marker([place.lat, place.lng], { icon: customIcon, title: pinLabel, alt: pinLabel }).bindPopup(popupHtml);
 
         mapMarkersGroup.addLayer(marker);
+        // divIcon 的外層元素不會自動帶 alt，補上 aria-label 讓螢幕閱讀器念得出景點名稱
+        const markerEl = marker.getElement && marker.getElement();
+        if (markerEl) markerEl.setAttribute('aria-label', pinLabel);
         markersMap[String(place.id)] = marker;
         bounds.push([place.lat, place.lng]);
     });
@@ -164,7 +169,7 @@ function focusMapOnPlace(placeId) {
     }
 
     if (mapInstance) {
-        mapInstance.setView([place.lat, place.lng], 15, { animate: true });
+        mapInstance.setView([place.lat, place.lng], 15, { animate: !prefersReducedMotion() });
         
         const marker = markersMap[String(placeId)];
         if (marker) {
@@ -173,7 +178,7 @@ function focusMapOnPlace(placeId) {
 
         const mapElement = document.getElementById('rpgMap');
         if (mapElement && window.innerWidth < 1024) {
-            mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            mapElement.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
         }
 
         if (typeof playSfx === 'function') playSfx('click');
