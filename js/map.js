@@ -111,15 +111,15 @@ function renderMapMarkers() {
         const mapSearchUrl = getGoogleMapsUrl(place);
 
         const popupHtml = `
-            <div class="text-xs p-1 max-w-[210px] space-y-1 font-pixel-jp">
-                <div class="font-bold text-amber-300 text-sm flex items-center gap-1">
+            <div class="text-xs p-1 max-w-[210px] space-y-1 font-body">
+                <div class="font-bold text-amber-300 text-sm flex items-center gap-1 font-pixel-jp">
                     ${isDayStep ? `<span class="text-amber-400 font-pixel-en">#${dayIndex + 1}</span>` : ''}
                     ${catIcon} ${place.name}
                 </div>
                 <p class="text-sky-300 text-[10px] truncate">${place.sub || ''}</p>
                 <p class="text-slate-300 text-[11px] line-clamp-2 leading-relaxed">${place.desc || ''}</p>
                 <div class="pt-1.5 flex items-center justify-between border-t border-slate-700">
-                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline text-[10px] font-bold">
+                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline text-[10px] font-bold font-pixel-jp">
                         📍 Google Map 導航
                     </a>
                     <div class="flex gap-1 font-pixel-en">

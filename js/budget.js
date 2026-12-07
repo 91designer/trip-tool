@@ -208,7 +208,7 @@ function renderBudgetSummary() {
     if (!listEl) return;
 
     if (budgetState.expenses.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-slate-500 font-pixel-jp text-xs">💰 尚無記帳紀錄，快在上方新增第一筆消費吧！</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-slate-500 font-body text-xs">💰 尚無記帳紀錄，快在上方新增第一筆消費吧！</div>`;
         return;
     }
 
@@ -232,7 +232,7 @@ function renderBudgetSummary() {
                 <div class="flex items-center gap-2 overflow-hidden">
                     <span class="text-base">${catInfo.icon}</span>
                     <div class="truncate">
-                        <div class="font-bold text-slate-100 flex items-center gap-1.5">
+                        <div class="font-bold text-slate-100 flex items-center gap-1.5 font-body">
                             <span class="truncate">${item.title}</span>
                             ${dayBadge}
                             ${payBadge}

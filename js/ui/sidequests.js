@@ -54,7 +54,7 @@ function renderWishlist() {
     if (completionEl) completionEl.textContent = `${doneCount}/${window.wishlist.length} DONE`;
 
     if (window.wishlist.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-500 font-pixel-jp text-xs border border-dashed border-slate-800 rounded">🗡️ 尚無支線任務，歡迎輸入想吃的美食或採購清單！</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-slate-500 font-body text-xs border border-dashed border-slate-800 rounded">🗡️ 尚無支線任務，歡迎輸入想吃的美食或採購清單！</div>`;
         return;
     }
 
@@ -74,7 +74,7 @@ function renderWishlist() {
                     <span class="text-slate-600 group-hover:text-amber-400 font-bold select-none cursor-grab text-xs" title="按住拖曳排序">⣿</span>
                     <label class="flex items-center gap-2 flex-1 cursor-pointer truncate ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">
                         <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWishlistItem(${idx})" class="rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0">
-                        <span class="truncate font-pixel-jp">${item.text}</span>
+                        <span class="truncate font-body">${item.text}</span>
                     </label>
                 </div>
 
@@ -145,13 +145,13 @@ function renderShoppingList() {
     }
 
     if (window.shoppingList.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-500 font-pixel-jp text-xs border border-dashed border-slate-800 rounded">🛍️ 尚無採購/代購項目，請在上方輸入商品名稱、委託人與金額！</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-slate-500 font-body text-xs border border-dashed border-slate-800 rounded">🛍️ 尚無採購/代購項目，請在上方輸入商品名稱、委託人與金額！</div>`;
         return;
     }
 
     container.innerHTML = window.shoppingList.map((item, idx) => {
         const itemTwd = Math.round((parseInt(item.priceJpy) || 0) * rate);
-        const reqBadge = item.requester ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] border border-slate-700/80 font-pixel-jp shrink-0">👤 ${item.requester}</span>` : '';
+        const reqBadge = item.requester ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] border border-slate-700/80 font-body shrink-0">👤 ${item.requester}</span>` : '';
         const priceBadge = item.priceJpy ? `<span class="text-amber-400 font-mono font-bold text-[11px] shrink-0">¥${parseInt(item.priceJpy).toLocaleString()} <span class="text-[9px] text-slate-400 font-normal">(NT$${itemTwd.toLocaleString()})</span></span>` : '';
 
         return `

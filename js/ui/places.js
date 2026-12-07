@@ -42,7 +42,7 @@ function renderPlaces() {
     if (countEl) countEl.textContent = `${filtered.length} ITEMS`;
 
     if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-500 font-pixel-jp text-xs">⚔️ 尚無符合條件的景點或素材</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-slate-500 font-body text-xs">⚔️ 尚無符合條件的景點或素材</div>`;
         return;
     }
 
@@ -62,8 +62,8 @@ function renderPlaces() {
                             <h3 class="font-bold text-amber-300 text-xs md:text-sm font-pixel-jp truncate">${displayName}</h3>
                             <span class="text-[10px] px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded font-pixel-en shrink-0">${categoryIcon}</span>
                         </div>
-                        <p class="text-[11px] text-sky-300 truncate mt-0.5">${place.sub || ''}</p>
-                        <p class="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-relaxed">${place.desc || ''}</p>
+                        <p class="text-[11px] text-sky-300 truncate mt-0.5 font-body">${place.sub || ''}</p>
+                        <p class="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-relaxed font-body">${place.desc || ''}</p>
                     </div>
                 </div>
 

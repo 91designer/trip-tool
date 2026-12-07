@@ -157,7 +157,7 @@ js/
 | Tailwind CSS (Play CDN) | `cdn.tailwindcss.com/3.4.17` |
 | Leaflet | cdnjs `1.9.4` |
 | Font Awesome | cdnjs `6.4.0` |
-| 字型 | Google Fonts：**DotGothic16** (像素風標題字，也用於英文數字) 與 **Noto Sans TC** (內文與缺字備援)，只載入這兩套 |
+| 字型 | Google Fonts：**DotGothic16**（標題、分頁標籤、按鈕、數字）與 **Noto Sans TC** 400/700（內文、行程/景點說明、備註）。地圖圖釘編號用 Noto Sans TC Bold，因像素字在橙色圓底上太細。 |
 | 地圖圖磚 | CARTO dark basemap |
 | 即時匯率 | `api.exchangerate-api.com` |
 | 短網址 | `tinyurl.com` (失敗時退回完整網址) |
