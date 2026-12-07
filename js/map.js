@@ -1,5 +1,5 @@
 // -------------------------------------------------------------
-// 🗺️ LEAFLET MAP ENGINE WITH ROUTE POLYLINES & NEARBY PINS
+// 🗺️ LEAFLET MAP ENGINE WITH ROUTE POLYLINES & MARKERS
 // -------------------------------------------------------------
 
 let mapInstance = null;
@@ -47,12 +47,6 @@ function initRpgMap() {
     }
 }
 
-function getGoogleMapsUrl(place) {
-    if (!place) return 'https://www.google.com/maps';
-    const query = place.mapQuery || `${place.name} ${place.sub || ''}`;
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-}
-
 function renderMapMarkers() {
     if (!mapInstance || !mapMarkersGroup) return;
 
@@ -96,10 +90,10 @@ function renderMapMarkers() {
     targetPlaces.forEach(place => {
         if (!place.lat || !place.lng) return;
 
-        const catIcon = (CATEGORY_ICONS && CATEGORY_ICONS[place.category]) ? CATEGORY_ICONS[place.category] : '📍';
+        const catIcon = getCategoryIcon(place.category);
         const dayIndex = activeDayPlaces.findIndex(p => String(p.id) === String(place.id));
         const isDayStep = dayIndex !== -1;
-        const stepBadge = isDayStep ? `<span class="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[10px] font-pixel-en font-bold px-1 rounded-full border border-amber-200">${dayIndex + 1}</span>` : '';
+        const stepBadge = isDayStep ? `<span class="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[11px] map-pin-number px-1 rounded-full border border-amber-200">${dayIndex + 1}</span>` : '';
 
         const customIcon = L.divIcon({
             className: 'rpg-custom-pin',
@@ -113,7 +107,7 @@ function renderMapMarkers() {
             iconAnchor: [18, 18]
         });
 
-        const safeId = String(place.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeId = escapeForInlineHandler(place.id);
         const mapSearchUrl = getGoogleMapsUrl(place);
 
         const popupHtml = `
@@ -141,58 +135,6 @@ function renderMapMarkers() {
         markersMap[String(place.id)] = marker;
         bounds.push([place.lat, place.lng]);
     });
-
-    // 3. 繪製當日智慧周邊推薦景點標記 (Glowing Emerald Compass Pins)
-    if (typeof getNearbyPlacesForDay === 'function') {
-        const nearbyPlaces = getNearbyPlacesForDay(currentDay) || [];
-        const renderedIds = new Set(targetPlaces.map(p => String(p.id)));
-
-        nearbyPlaces.forEach(place => {
-            if (!place.lat || !place.lng || renderedIds.has(String(place.id))) return;
-
-            const catIcon = (CATEGORY_ICONS && CATEGORY_ICONS[place.category]) ? CATEGORY_ICONS[place.category] : '📍';
-            const distStr = place.dist < 1 ? `${Math.round(place.dist * 1000)}m` : `${place.dist}km`;
-
-            const nearbyIcon = L.divIcon({
-                className: 'rpg-custom-pin',
-                html: `
-                    <div class="relative bg-slate-900 border-2 border-emerald-400 text-emerald-300 rounded-full w-8 h-8 flex items-center justify-center shadow-lg text-xs font-bold transform transition hover:scale-125 hover:border-emerald-200 cursor-pointer animate-pulse">
-                        🧭
-                        <span class="absolute -top-2 -right-3 bg-emerald-500 text-slate-950 text-[9px] font-pixel-jp font-bold px-1 rounded-full border border-emerald-200">近 ${distStr}</span>
-                    </div>
-                `,
-                iconSize: [32, 32],
-                iconAnchor: [16, 16]
-            });
-
-            const safeId = String(place.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            const mapSearchUrl = getGoogleMapsUrl(place);
-
-            const popupHtml = `
-                <div class="text-xs p-1 max-w-[210px] space-y-1 font-pixel-jp">
-                    <div class="font-bold text-emerald-300 text-sm flex items-center gap-1">
-                        🧭 ${catIcon} ${place.name}
-                    </div>
-                    <div class="text-[10px] text-amber-300">📍 距離今日行程約 ${distStr}</div>
-                    <p class="text-sky-300 text-[10px] truncate">${place.sub || ''}</p>
-                    <p class="text-slate-300 text-[11px] line-clamp-2 leading-relaxed">${place.desc || ''}</p>
-                    <div class="pt-1.5 flex items-center justify-between border-t border-slate-700">
-                        <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline text-[10px] font-bold">
-                            📍 Google Map 導航
-                        </a>
-                        <button onclick="addToItinerary('${safeId}', ${currentDay})" class="pixel-btn pixel-btn-green text-[10px] py-0.5 px-2 font-bold">
-                            ➕ 加入 D${currentDay}
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            const marker = L.marker([place.lat, place.lng], { icon: nearbyIcon }).bindPopup(popupHtml);
-            mapMarkersGroup.addLayer(marker);
-            markersMap[String(place.id)] = marker;
-            bounds.push([place.lat, place.lng]);
-        });
-    }
 
     if (isFilterDayOnly && bounds.length > 0) {
         mapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });

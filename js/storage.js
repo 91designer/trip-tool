@@ -1,143 +1,91 @@
 // -------------------------------------------------------------
-// 💾 DATA STORAGE & RESTORE HELPERS
+// 💾 DATA STORAGE (localStorage) & RESTORE HELPERS
 // -------------------------------------------------------------
 
+// ⚠️ 修改 js/data/trip.js 的預設行程後，請一併更新這個版本號，
+// 讓使用者的瀏覽器重新載入最新的預設資料。
 const CURRENT_DATA_VERSION = '2026-09-08-v39-add-in-app-strategy-guide-manual';
 
 function saveData() {
     try {
-        localStorage.setItem('tokyo_quest_places', JSON.stringify(window.placesDatabase));
-        localStorage.setItem('tokyo_quest_itinerary', JSON.stringify(window.itinerary));
-        localStorage.setItem('tokyo_quest_wishlist', JSON.stringify(window.wishlist));
-        localStorage.setItem('tokyo_quest_flight_hotel', JSON.stringify(window.flightHotelInfo));
-        localStorage.setItem('tokyo_quest_trip_config', JSON.stringify(window.tripConfig));
-        localStorage.setItem('tokyo_quest_shopping_list', JSON.stringify(window.shoppingList));
-        localStorage.setItem('tokyo_quest_sheet_id', googleSheetId);
-        localStorage.setItem('tokyo_quest_apps_script_url', googleAppsScriptUrl);
-        localStorage.setItem('tokyo_quest_drive_folder_url', googleDriveFolderUrl);
-        localStorage.setItem('tokyo_quest_version', CURRENT_DATA_VERSION);
+        localStorage.setItem(STORAGE_KEYS.places, JSON.stringify(window.placesDatabase));
+        localStorage.setItem(STORAGE_KEYS.itinerary, JSON.stringify(window.itinerary));
+        localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(window.wishlist));
+        localStorage.setItem(STORAGE_KEYS.flightHotel, JSON.stringify(window.flightHotelInfo));
+        localStorage.setItem(STORAGE_KEYS.tripConfig, JSON.stringify(window.tripConfig));
+        localStorage.setItem(STORAGE_KEYS.shoppingList, JSON.stringify(window.shoppingList));
+        localStorage.setItem(STORAGE_KEYS.sheetId, googleSheetId);
+        localStorage.setItem(STORAGE_KEYS.appsScriptUrl, googleAppsScriptUrl);
+        localStorage.setItem(STORAGE_KEYS.driveFolderUrl, googleDriveFolderUrl);
+        localStorage.setItem(STORAGE_KEYS.version, CURRENT_DATA_VERSION);
     } catch(e){}
+}
+
+// 讀取已儲存的 JSON；沒有儲存或解析失敗時，改用 getFallback() 的預設值
+function parseSavedJson(raw, getFallback) {
+    if (!raw) return getFallback();
+    try {
+        return JSON.parse(raw);
+    } catch(e) {
+        return getFallback();
+    }
 }
 
 function loadSavedState() {
     try {
-        const savedVersion = localStorage.getItem('tokyo_quest_version');
+        const savedVersion = localStorage.getItem(STORAGE_KEYS.version);
         if (savedVersion !== CURRENT_DATA_VERSION) {
-            window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-            window.itinerary = getOfficialDefaultItinerary();
-            window.wishlist = typeof getOfficialDefaultWishlist === 'function' ? getOfficialDefaultWishlist() : [];
-            window.flightHotelInfo = typeof getOfficialDefaultFlightHotelInfo === 'function' ? getOfficialDefaultFlightHotelInfo() : {};
-            window.tripConfig = typeof getOfficialDefaultTripConfig === 'function' ? getOfficialDefaultTripConfig() : {};
-            window.shoppingList = typeof getOfficialDefaultShoppingList === 'function' ? getOfficialDefaultShoppingList() : [];
+            resetStateToOfficialDefaults();
             saveData();
             return;
         }
 
-        const savedPlaces = localStorage.getItem('tokyo_quest_places');
-        const savedItinerary = localStorage.getItem('tokyo_quest_itinerary');
-        const savedWishlist = localStorage.getItem('tokyo_quest_wishlist');
-        const savedFlightHotel = localStorage.getItem('tokyo_quest_flight_hotel');
-        const savedTripConfig = localStorage.getItem('tokyo_quest_trip_config');
-        const savedShoppingList = localStorage.getItem('tokyo_quest_shopping_list');
-        const savedSheetId = localStorage.getItem('tokyo_quest_sheet_id');
-        const savedScriptUrl = localStorage.getItem('tokyo_quest_apps_script_url');
-        const savedDriveUrl = localStorage.getItem('tokyo_quest_drive_folder_url');
+        const savedPlaces = localStorage.getItem(STORAGE_KEYS.places);
+        const savedItinerary = localStorage.getItem(STORAGE_KEYS.itinerary);
+        const savedWishlist = localStorage.getItem(STORAGE_KEYS.wishlist);
+        const savedFlightHotel = localStorage.getItem(STORAGE_KEYS.flightHotel);
+        const savedTripConfig = localStorage.getItem(STORAGE_KEYS.tripConfig);
+        const savedShoppingList = localStorage.getItem(STORAGE_KEYS.shoppingList);
+        const savedSheetId = localStorage.getItem(STORAGE_KEYS.sheetId);
+        const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.appsScriptUrl);
+        const savedDriveUrl = localStorage.getItem(STORAGE_KEYS.driveFolderUrl);
 
-        if (savedPlaces) {
-            try {
-                const parsedPlaces = JSON.parse(savedPlaces);
-                if (Array.isArray(parsedPlaces) && parsedPlaces.length > 0 && parsedPlaces[0] && parsedPlaces[0].name) {
-                    window.placesDatabase = parsedPlaces;
-                } else {
-                    window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-                }
-            } catch(e) {
-                window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-            }
-        } else {
-            window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-        }
+        // 景點：必須是非空陣列且第一筆有 name，否則回到預設
+        const parsedPlaces = parseSavedJson(savedPlaces, () => null);
+        window.placesDatabase = (Array.isArray(parsedPlaces) && parsedPlaces.length > 0 && parsedPlaces[0] && parsedPlaces[0].name)
+            ? parsedPlaces
+            : getOfficialDefaultPlaces();
 
-        if (savedItinerary) {
-            try {
-                const parsedIt = JSON.parse(savedItinerary);
-                const count = (parsedIt && typeof parsedIt === 'object') 
-                    ? Object.values(parsedIt).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0) 
-                    : 0;
-                if (count > 0) {
-                    window.itinerary = parsedIt;
-                } else {
-                    window.itinerary = getOfficialDefaultItinerary();
-                }
-            } catch(e) {
-                window.itinerary = getOfficialDefaultItinerary();
-            }
-        } else {
-            window.itinerary = getOfficialDefaultItinerary();
-        }
+        // 主線行程：至少要有一個景點，否則回到預設
+        const parsedItinerary = parseSavedJson(savedItinerary, () => null);
+        const itineraryCount = (parsedItinerary && typeof parsedItinerary === 'object')
+            ? Object.values(parsedItinerary).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0)
+            : 0;
+        window.itinerary = itineraryCount > 0 ? parsedItinerary : getOfficialDefaultItinerary();
 
+        // 支線任務：解析失敗會丟出錯誤，由最外層 catch 還原成全部預設值
         if (savedWishlist) {
             const parsedWish = JSON.parse(savedWishlist);
-            if (Array.isArray(parsedWish) && parsedWish.length > 0) {
-                window.wishlist = parsedWish;
-            } else {
-                window.wishlist = typeof getOfficialDefaultWishlist === 'function' ? getOfficialDefaultWishlist() : [];
-            }
+            window.wishlist = (Array.isArray(parsedWish) && parsedWish.length > 0) ? parsedWish : getOfficialDefaultWishlist();
         } else {
-            window.wishlist = typeof getOfficialDefaultWishlist === 'function' ? getOfficialDefaultWishlist() : [];
+            window.wishlist = getOfficialDefaultWishlist();
         }
 
-        if (savedFlightHotel) {
-            try {
-                window.flightHotelInfo = JSON.parse(savedFlightHotel);
-            } catch(e) {
-                window.flightHotelInfo = typeof getOfficialDefaultFlightHotelInfo === 'function' ? getOfficialDefaultFlightHotelInfo() : {};
-            }
-        } else {
-            window.flightHotelInfo = typeof getOfficialDefaultFlightHotelInfo === 'function' ? getOfficialDefaultFlightHotelInfo() : {};
-        }
-
-        if (savedTripConfig) {
-            try {
-                window.tripConfig = JSON.parse(savedTripConfig);
-            } catch(e) {
-                window.tripConfig = typeof getOfficialDefaultTripConfig === 'function' ? getOfficialDefaultTripConfig() : {};
-            }
-        } else {
-            window.tripConfig = typeof getOfficialDefaultTripConfig === 'function' ? getOfficialDefaultTripConfig() : {};
-        }
-
-        if (savedShoppingList) {
-            try {
-                window.shoppingList = JSON.parse(savedShoppingList);
-            } catch(e) {
-                window.shoppingList = typeof getOfficialDefaultShoppingList === 'function' ? getOfficialDefaultShoppingList() : [];
-            }
-        } else {
-            window.shoppingList = typeof getOfficialDefaultShoppingList === 'function' ? getOfficialDefaultShoppingList() : [];
-        }
+        window.flightHotelInfo = parseSavedJson(savedFlightHotel, getOfficialDefaultFlightHotelInfo);
+        window.tripConfig = parseSavedJson(savedTripConfig, getOfficialDefaultTripConfig);
+        window.shoppingList = parseSavedJson(savedShoppingList, getOfficialDefaultShoppingList);
 
         if (savedSheetId) googleSheetId = savedSheetId;
         if (savedScriptUrl) googleAppsScriptUrl = savedScriptUrl;
         if (savedDriveUrl) googleDriveFolderUrl = savedDriveUrl;
     } catch(e) {
         console.warn("Error restoring state, loading official defaults:", e);
-        window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-        window.itinerary = getOfficialDefaultItinerary();
-        window.wishlist = typeof getOfficialDefaultWishlist === 'function' ? getOfficialDefaultWishlist() : [];
-        window.flightHotelInfo = typeof getOfficialDefaultFlightHotelInfo === 'function' ? getOfficialDefaultFlightHotelInfo() : {};
-        window.tripConfig = typeof getOfficialDefaultTripConfig === 'function' ? getOfficialDefaultTripConfig() : {};
-        window.shoppingList = typeof getOfficialDefaultShoppingList === 'function' ? getOfficialDefaultShoppingList() : [];
+        resetStateToOfficialDefaults();
     }
 }
 
 function restoreDefaultData() {
-    window.placesDatabase = JSON.parse(JSON.stringify(OFFICIAL_DEFAULT_PLACES));
-    window.itinerary = getOfficialDefaultItinerary();
-    window.wishlist = typeof getOfficialDefaultWishlist === 'function' ? getOfficialDefaultWishlist() : [];
-    window.flightHotelInfo = typeof getOfficialDefaultFlightHotelInfo === 'function' ? getOfficialDefaultFlightHotelInfo() : {};
-    window.tripConfig = typeof getOfficialDefaultTripConfig === 'function' ? getOfficialDefaultTripConfig() : {};
-    window.shoppingList = typeof getOfficialDefaultShoppingList === 'function' ? getOfficialDefaultShoppingList() : [];
+    resetStateToOfficialDefaults();
     saveData();
     if (typeof filterCategory === 'function') filterCategory('all');
     if (typeof renderPlaces === 'function') renderPlaces();

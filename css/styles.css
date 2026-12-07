@@ -3,7 +3,7 @@ html {
 }
 
 body, input, button, select, textarea {
-    font-family: 'DotGothic16', 'Pixelify Sans', 'Press Start 2P', 'Noto Sans TC', sans-serif;
+    font-family: 'DotGothic16', 'Noto Sans TC', sans-serif;
     background-color: #0f172a;
     color: #f8fafc;
     background-image: radial-gradient(#1e293b 1px, transparent 1px);
@@ -17,8 +17,8 @@ body, input, button, select, textarea {
     }
 }
 
-.font-pixel-jp { font-family: 'DotGothic16', sans-serif; }
-.font-pixel-en { font-family: 'Press Start 2P', cursive; }
+/* 字型只有兩套：DotGothic16 (像素風標題字，也用於英文/數字) 與 Noto Sans TC (內文與缺字備援) */
+.font-pixel-jp, .font-pixel-en { font-family: 'DotGothic16', 'Noto Sans TC', sans-serif; }
 
 /* 主線行程藍色備註輸入框樣式 (USER EDITABLE NOTES) */
 .itinerary-note-input {
@@ -133,7 +133,7 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
     border-radius: 4px !important;
 }
 .leaflet-container {
-    font-family: 'DotGothic16', 'Pixelify Sans', 'Noto Sans TC', sans-serif !important;
+    font-family: 'DotGothic16', 'Noto Sans TC', sans-serif !important;
     background: #0f172a !important;
     width: 100%;
     height: 100%;
@@ -141,6 +141,11 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
 .rpg-custom-pin {
     background: transparent;
     border: none;
+}
+/* 地圖圖釘上的編號：DotGothic16 筆畫太細，改用 Noto Sans TC Bold (700，已由 Google Fonts 載入) */
+.map-pin-number {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
