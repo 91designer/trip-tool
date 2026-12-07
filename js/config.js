@@ -35,5 +35,7 @@ const STORAGE_KEYS = {
     driveFolderUrl: 'tokyo_quest_drive_folder_url',
     version: 'tokyo_quest_version',
     budget: 'tokyo_quest_budget',
-    startupChosen: 'tokyo_quest_startup_chosen'
+    startupChosen: 'tokyo_quest_startup_chosen',
+    // 使用者對第三方服務 (TinyURL / 試算表 CORS 代理) 的同意記錄，見 js/privacy.js
+    consent: 'tokyo_quest_consent'
 };

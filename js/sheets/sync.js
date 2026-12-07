@@ -32,6 +32,13 @@ async function syncFromGoogleSheet(isSilent = false) {
             if (typeof showCustomAlert === 'function') {
                 showCustomAlert('無法從線上拉取 Google 試算表，請確認共用權限為「知道連結的任何人皆可檢視」，或使用 ⚙️ 按鈕直接貼上內容！', '⚠️');
             }
+            // 使用者拒絕使用第三方代理時，要明確告訴他「為什麼」沒有同步成功
+            if (!hasConsent('sheetProxy')) {
+                await showNotice('尚未同步', [
+                    '直接連線 Google 試算表失敗，而且你沒有同意使用第三方備援代理，所以沒有使用代理。',
+                    '請確認試算表共用權限為「知道連結的任何人皆可檢視」；或在設定視窗貼上 CSV 內容手動匯入；也可以到「隱私與使用說明」同意使用備援代理後再試一次。'
+                ], '⚠️');
+            }
             if (typeof openSheetSettingsModal === 'function') openSheetSettingsModal();
         }
     } catch (err) {
@@ -121,6 +128,14 @@ function fetchViaJSONP(sheetId, isSilent) {
 }
 
 async function fetchViaCORSProxy(sheetId, isSilent) {
+    // 第三方代理會看到試算表編號與整份內容：沒有使用者同意就不連線。
+    // 背景自動同步 (isSilent) 不會跳出對話框，也就不會使用代理；只有使用者主動按同步時才詢問。
+    if (!hasConsent('sheetProxy')) {
+        if (isSilent) return false;
+        const agreed = await requestConsent('sheetProxy');
+        if (!agreed) return false;
+    }
+
     const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
     const proxies = [
         `https://api.allorigins.win/raw?url=${encodeURIComponent(csvUrl)}`,

@@ -217,3 +217,67 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
         line-height: 1.5 !important;
     }
 }
+
+/* =============================================================
+   ♿ 無障礙 (Accessibility)
+   注意：css/tailwind.css 在本檔之後載入，所以需要蓋過 Tailwind 工具類別的規則
+   要用較高的選擇器權重 (例如 .pixel-btn.pixel-btn-gold) 或 !important。
+   ============================================================= */
+
+/* 跳到主要內容：平常藏在畫面外，用鍵盤 Tab 聚焦時才出現 */
+.skip-link {
+    position: absolute;
+    left: 8px;
+    top: -64px;
+    z-index: 300;
+    background: #fbbf24;
+    color: #1c1917;
+    padding: 8px 14px;
+    border: 2px solid #1c1917;
+    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 14px;
+}
+.skip-link:focus {
+    top: 8px;
+}
+#mainContent:focus {
+    outline: none;
+}
+
+/* 鍵盤焦點：一致、清楚的金色外框 (Tailwind 的 focus:outline-none 也要被蓋過) */
+:focus-visible {
+    outline: 3px solid #fbbf24 !important;
+    outline-offset: 2px !important;
+}
+.leaflet-container :focus-visible,
+.leaflet-marker-icon:focus-visible {
+    outline-color: #fbbf24 !important;
+}
+
+/* 對比：按鈕文字顏色 (Tailwind 的 text-* 會蓋掉上面的 .pixel-btn-xxx，所以提高權重) */
+.pixel-btn.pixel-btn-gold { color: #1c1917; }
+.pixel-btn.pixel-btn-gold:hover { background-color: #f59e0b; }
+.pixel-btn.pixel-btn-green { background-color: #047857; color: #ffffff; }
+.pixel-btn.pixel-btn-green:hover { background-color: #065f46; }
+.pixel-btn.pixel-btn-blue { background-color: #0369a1; color: #ffffff; }
+.pixel-btn.pixel-btn-blue:hover { background-color: #075985; }
+.pixel-btn.pixel-btn-danger { background-color: #9f1239; border-color: #fb7185; color: #ffffff; font-weight: bold; }
+.pixel-btn.pixel-btn-danger:hover { background-color: #881337; }
+.pixel-btn.text-slate-400 { color: #cbd5e1; }
+.itinerary-note-input::placeholder { color: rgba(125, 211, 252, 0.7); }
+
+/* 點擊 / 觸控目標至少 24×24 CSS px (WCAG 2.2 SC 2.5.8) */
+.pixel-btn { min-height: 24px; }
+
+/* 減少動態效果：作業系統設定「減少動態」時，停用動畫與轉場、捲動不使用平滑效果 */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .pixel-btn:hover, .pixel-btn:active { transform: none; }
+}

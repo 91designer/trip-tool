@@ -22,6 +22,17 @@ function getDefaultBudgetExpenses() {
     return JSON.parse(JSON.stringify(DEFAULT_BUDGET_EXPENSES));
 }
 
+// 舊版預設記帳項目的標題後面多帶了人名；載入時把「仍是預設項目 (id 相同)」的標題還原成現在的預設標題。
+// (只動標題「以預設標題開頭」的項目，使用者自己改過的名稱不會被覆蓋。)
+function scrubLegacyDefaultExpenseTitles(expenses) {
+    getDefaultBudgetExpenses().forEach(def => {
+        const saved = expenses.find(e => e && e.id === def.id);
+        if (saved && typeof saved.title === 'string' && saved.title !== def.title && saved.title.startsWith(def.title)) {
+            saved.title = def.title;
+        }
+    });
+}
+
 function initBudgetModule() {
     loadBudgetState();
     renderBudgetSummary();
@@ -36,6 +47,7 @@ function loadBudgetState() {
             if (parsed.cardFeePercent !== undefined) budgetState.cardFeePercent = parseFloat(parsed.cardFeePercent);
             if (Array.isArray(parsed.expenses) && parsed.expenses.length > 0) {
                 budgetState.expenses = parsed.expenses;
+                scrubLegacyDefaultExpenseTitles(budgetState.expenses);
             } else {
                 budgetState.expenses = getDefaultBudgetExpenses();
             }
@@ -208,7 +220,7 @@ function renderBudgetSummary() {
     if (!listEl) return;
 
     if (budgetState.expenses.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-slate-500 font-body text-xs">💰 尚無記帳紀錄，快在上方新增第一筆消費吧！</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-slate-400 font-body text-xs">💰 尚無記帳紀錄，快在上方新增第一筆消費吧！</div>`;
         return;
     }
 
@@ -246,7 +258,7 @@ function renderBudgetSummary() {
                     <div class="text-right font-mono">
                         <div class="font-bold text-amber-400 text-sm">NT$ ${twdVal.toLocaleString()}</div>
                     </div>
-                    <button onclick="removeExpenseItem('${item.id}')" class="text-slate-500 hover:text-red-400 p-1" title="刪除記帳">
+                    <button onclick="removeExpenseItem('${item.id}')" class="text-slate-400 hover:text-red-400 w-6 h-6 flex items-center justify-center" title="刪除記帳" aria-label="${escapeAttr(`刪除記帳：${item.title}`)}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>

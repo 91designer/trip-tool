@@ -101,6 +101,7 @@ function toggleBgm() {
     bgmPlaying = !bgmPlaying;
     const label = document.getElementById('bgmStateLabel');
     const btn = document.getElementById('bgmToggleBtn');
+    if (btn) btn.setAttribute('aria-pressed', String(bgmPlaying));
 
     if (bgmPlaying) {
         if (label) label.textContent = "🎵 BGM: 播放中";

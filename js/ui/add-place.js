@@ -10,7 +10,9 @@ function closeAddPlaceModal() {
     hideModal('addPlaceModal');
 }
 
-// ✨ 智慧網址解析與一鍵自動帶入函數 (GOOGLE MAPS & INSTAGRAM)
+// ✨ 網址解析帶入 (GOOGLE MAPS & INSTAGRAM)
+// 注意：這只是「在瀏覽器裡讀你貼上的那段文字」：不會連到 Google 或 Instagram 抓任何資料。
+// 名稱與座標只有在網址本身含有時才帶得到；類別只是依名稱關鍵字猜測，使用者必須自行檢查。
 function parseSmartLink(inputStr) {
     if (!inputStr) return;
     const str = inputStr.trim();
@@ -58,10 +60,10 @@ function parseSmartLink(inputStr) {
         }
 
         if (!extractedName) {
-            extractedName = "Google Maps 新景點";
+            extractedName = "新景點（網址中沒有名稱，請自行填寫）";
         }
         extractedQuery = extractedName;
-        extractedDesc = `📍 連結與座標導航：${str}`;
+        extractedDesc = `📍 Google Maps 連結：${str}`;
 
         const lower = extractedName.toLowerCase();
         if (lower.includes('寺') || lower.includes('神社') || lower.includes('宮') || lower.includes('shrine')) {
@@ -87,12 +89,12 @@ function parseSmartLink(inputStr) {
         if (textBeforeLink && textBeforeLink.length > 1) {
             extractedName = textBeforeLink;
         } else {
-            extractedName = isReel ? 'Instagram 話題景點短影音' : 'Instagram 熱門打卡點';
+            extractedName = isReel ? 'Instagram 影片連結（請自行填寫景點名稱）' : 'Instagram 貼文連結（請自行填寫景點名稱）';
         }
 
         extractedQuery = extractedName.replace(/^📱|🎬|📸/g, '').trim();
-        extractedDesc = `📱 ${mediaTypeStr}：${str}\n由 IG 社群推薦景點，點擊網址即可播放與查閱詳細介紹！`;
-        extractedCategory = isReel ? 'food' : 'view';
+        extractedDesc = `📱 ${mediaTypeStr} 連結：${str}`;
+        extractedCategory = 'view';
     } else {
         extractedName = str.split(/https?:\/\//)[0].trim() || str;
         extractedQuery = extractedName;
@@ -115,7 +117,10 @@ function parseSmartLink(inputStr) {
     if (catEl && extractedCategory) catEl.value = extractedCategory;
 
     if (noticeEl && noticeTextEl) {
-        noticeTextEl.textContent = `已成功智慧帶入「${extractedName}」與對應地圖細節！`;
+        const coordNote = (extractedLat && extractedLng)
+            ? '已從網址取得座標。'
+            : '網址裡沒有座標：若不填經緯度，儲存後地圖上的圖釘會暫放在東京車站附近的隨機位置，請自行填入。';
+        noticeTextEl.textContent = `已從你貼上的文字帶入「${extractedName}」。這只是讀取網址文字，不會連到 Google 或 Instagram；類別是依名稱關鍵字猜的，請自行確認與修改。${coordNote}`;
         noticeEl.classList.remove('hidden');
     }
 
@@ -191,6 +196,6 @@ async function saveNewPlace() {
 
     if (typeof playSfx === 'function') playSfx('equip');
     if (typeof showCustomAlert === 'function') {
-        showCustomAlert(`已成功將「${name}」新增至素材庫與行程！\n點擊「🌐 雲端素材庫 ➔ 開啟雲端試算表」亦可直接在線上 Google Sheet 編輯或分享給成員！`, '✨');
+        showCustomAlert(`已將「${name}」新增至素材庫與行程。`, '✨');
     }
 }
