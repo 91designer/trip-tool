@@ -3,9 +3,14 @@
   "private": true,
   "description": "東京冒險攻略手冊：靜態網站。只有 Tailwind CSS 需要編譯（輸出的 css/tailwind.css 會一起提交）。",
   "scripts": {
-    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/tailwind.css --minify"
+    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/tailwind.css --minify",
+    "vendor": "node scripts/vendor.mjs"
   },
   "devDependencies": {
+    "@maplibre/maplibre-gl-leaflet": "0.1.4",
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3",
+    "maplibre-gl": "5.24.1",
     "tailwindcss": "3.4.17"
   }
 }

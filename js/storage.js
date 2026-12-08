@@ -102,9 +102,7 @@ function restoreDefaultData() {
     if (typeof renderMapMarkers === 'function') renderMapMarkers();
     if (typeof closeSheetSettingsModal === 'function') closeSheetSettingsModal();
     if (typeof playSfx === 'function') playSfx('fanfare');
-    if (typeof showCustomAlert === 'function') {
-        showCustomAlert('已恢復為內建的東京 6 日範本行程與景點。', '↺');
-    }
+    showCustomAlert('已恢復為內建的東京 6 日範本行程與景點。', '↺');
 }
 
 function exportDataJSON() {

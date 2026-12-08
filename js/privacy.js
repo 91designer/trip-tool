@@ -115,7 +115,6 @@ async function confirmRestoreDefaultData() {
     });
     if (!ok) return;
     if (typeof restoreDefaultData === 'function') restoreDefaultData();
-    showNotice('已重置', ['已恢復為內建的東京 6 日範本行程。'], '✅');
 }
 
 // 「清除本機全部資料」：刪除本站存在這個瀏覽器的所有資料

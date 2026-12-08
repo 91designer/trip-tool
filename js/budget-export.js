@@ -4,7 +4,7 @@
 
 function exportBudgetCSV() {
     if (!budgetState.expenses || budgetState.expenses.length === 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('尚無記帳資料可匯出！', '⚠️');
+        showCustomAlert('尚無記帳資料可匯出！', '⚠️');
         return;
     }
 
@@ -19,7 +19,10 @@ function exportBudgetCSV() {
         if (item.paymentMethod === 'card') payStr = `信用卡(+${budgetState.cardFeePercent}%)`;
         else if (item.paymentMethod === 'ic') payStr = 'IC卡';
 
-        const titleEscaped = `"${(item.title || '').replace(/"/g, '""')}"`;
+        // 以 = + - @ 開頭的儲存格會被 Excel / Google 試算表當成公式執行 (CSV 公式注入)，前面補一個單引號讓它變成純文字
+        const rawTitle = String(item.title || '');
+        const safeTitle = /^[=+\-@\t\r]/.test(rawTitle) ? "'" + rawTitle : rawTitle;
+        const titleEscaped = `"${safeTitle.replace(/"/g, '""')}"`;
         const catEscaped = `"${catInfo.label}"`;
         const payEscaped = `"${payStr}"`;
 
@@ -35,12 +38,12 @@ function exportBudgetCSV() {
     URL.revokeObjectURL(url);
 
     if (typeof playSfx === 'function') playSfx('fanfare');
-    if (typeof showCustomAlert === 'function') showCustomAlert('記帳 CSV 表格已成功匯出！可在 Excel/Google 表格開啟！', '📊');
+    showCustomAlert('記帳 CSV 表格已成功匯出！可在 Excel/Google 表格開啟！', '📊');
 }
 
 function copyBudgetSummaryText() {
     if (!budgetState.expenses || budgetState.expenses.length === 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('尚無記帳資料可複製！', '⚠️');
+        showCustomAlert('尚無記帳資料可複製！', '⚠️');
         return;
     }
 
@@ -78,7 +81,7 @@ function copyBudgetSummaryText() {
 
     navigator.clipboard.writeText(text).then(() => {
         if (typeof playSfx === 'function') playSfx('fanfare');
-        if (typeof showCustomAlert === 'function') showCustomAlert('記帳文字清單已複製！可直接貼在 LINE 群組分享！', '📋');
+        showCustomAlert('記帳文字清單已複製！可直接貼在 LINE 群組分享！', '📋');
     }).catch(err => {
         console.warn("Clipboard copy failed:", err);
     });

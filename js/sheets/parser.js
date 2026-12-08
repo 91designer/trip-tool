@@ -160,6 +160,7 @@ function processParsedSheetData(headers, rows) {
         const allRows = headerIsData ? [headers, ...rows] : rows;
 
         const fetchedPlaces = [];
+        let unlocatedCount = 0;
         const sheetItinerary = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
 
         for (let i = 0; i < allRows.length; i++) {
@@ -250,8 +251,11 @@ function processParsedSheetData(headers, rows) {
                     lat = matchedSpot.lat;
                     lng = matchedSpot.lng;
                 } else {
-                    lat = 35.6812 + (Math.random() - 0.5) * 0.05;
-                    lng = 139.7671 + (Math.random() - 0.5) * 0.05;
+                    // 找不到座標就誠實留空：這個景點仍在素材庫與行程中，只是不會出現在地圖上
+                    // (以前會隨機丟在東京車站附近，造成圖釘互相重疊又誤導位置)
+                    lat = null;
+                    lng = null;
+                    unlocatedCount++;
                 }
             }
 
@@ -266,7 +270,7 @@ function processParsedSheetData(headers, rows) {
                 sub: sub,
                 desc: desc,
                 mapQuery: name,
-                img: img || FALLBACK_PLACE_IMG,
+                img: safeHttpUrl(img, FALLBACK_PLACE_IMG),
                 lat: lat,
                 lng: lng
             };
@@ -283,7 +287,7 @@ function processParsedSheetData(headers, rows) {
             mergeSheetPlacesIntoState(fetchedPlaces, sheetItinerary);
 
             const namesList = fetchedPlaces.map(p => p.name);
-            return { count: fetchedPlaces.length, names: namesList };
+            return { count: fetchedPlaces.length, names: namesList, unlocated: unlocatedCount };
         }
         return { count: 0, names: [] };
     } catch (e) {

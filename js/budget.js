@@ -80,16 +80,12 @@ async function fetchLiveExchangeRate() {
                 document.getElementById('inputExchangeRate').value = liveRate;
                 saveBudgetState();
                 renderBudgetSummary();
-                if (typeof showCustomAlert === 'function') {
-                    showCustomAlert(`成功取得最新 JPY ➔ TWD 匯率：1 JPY = ${liveRate} TWD！`, '💱');
-                }
+                showCustomAlert(`成功取得最新 JPY ➔ TWD 匯率：1 JPY = ${liveRate} TWD！`, '💱');
             }
         }
     } catch (e) {
         console.warn("Failed to fetch live rate:", e);
-        if (typeof showCustomAlert === 'function') {
-            showCustomAlert('無法取得即時匯率，請手動填寫匯率數值！', '⚠️');
-        }
+        showCustomAlert('無法取得即時匯率，請手動填寫匯率數值！', '⚠️');
     } finally {
         const btn = document.getElementById('btnFetchRate');
         if (btn) btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 即時擷取';
@@ -128,11 +124,11 @@ function addExpenseItem() {
     const amountJpy = amountInput ? parseFloat(amountInput.value) : 0;
 
     if (!title) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('請輸入消費品項名稱！', '⚠️');
+        showCustomAlert('請輸入消費品項名稱！', '⚠️');
         return;
     }
     if (!amountJpy || amountJpy <= 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('請輸入有效的日幣金額 (JPY)！', '⚠️');
+        showCustomAlert('請輸入有效的日幣金額 (JPY)！', '⚠️');
         return;
     }
 
@@ -237,7 +233,7 @@ function renderBudgetSummary() {
             payBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] budget-tag-ic">🐧 IC卡</span>`;
         }
 
-        const dayBadge = item.day ? `<span class="px-1.5 py-0.5 bg-slate-800 text-amber-300 rounded text-[10px] border border-slate-700">D${item.day}</span>` : '';
+        const dayBadge = item.day ? `<span class="px-1.5 py-0.5 bg-slate-800 text-amber-300 rounded text-[10px] border border-slate-700">D${escapeHtml(item.day)}</span>` : '';
 
         return `
             <div class="budget-card flex items-center justify-between gap-2 text-xs">
@@ -245,7 +241,7 @@ function renderBudgetSummary() {
                     <span class="text-base">${catInfo.icon}</span>
                     <div class="truncate">
                         <div class="font-bold text-slate-100 flex items-center gap-1.5 font-body">
-                            <span class="truncate">${item.title}</span>
+                            <span class="truncate">${escapeHtml(item.title)}</span>
                             ${dayBadge}
                             ${payBadge}
                         </div>
@@ -258,7 +254,7 @@ function renderBudgetSummary() {
                     <div class="text-right font-mono">
                         <div class="font-bold text-amber-400 text-sm">NT$ ${twdVal.toLocaleString()}</div>
                     </div>
-                    <button onclick="removeExpenseItem('${item.id}')" class="text-slate-400 hover:text-red-400 w-6 h-6 flex items-center justify-center" title="刪除記帳" aria-label="${escapeAttr(`刪除記帳：${item.title}`)}">
+                    <button onclick="removeExpenseItem('${escapeForInlineHandler(item.id)}')" class="text-slate-400 hover:text-red-400 w-6 h-6 flex items-center justify-center" title="刪除記帳" aria-label="${escapeAttr(`刪除記帳：${item.title}`)}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>

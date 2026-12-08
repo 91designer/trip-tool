@@ -168,6 +168,59 @@ button:hover, a:hover, select:hover, input:hover, label:hover, .pixel-btn:hover 
     background: transparent;
     border: none;
 }
+/* Leaflet 預設把氣泡裡所有連結塗成藍色 (#0078a8)，在深色氣泡上對比只有 2.96:1，改回翡翠綠 (約 9:1) */
+.leaflet-container .leaflet-popup-content a { color: #34d399; }
+
+/* 圖釘群集 (Leaflet.markercluster)：距離太近的景點合併成帶數字的圓圈，配色沿用深色 / 金色主題 */
+.rpg-cluster-icon {
+    background: transparent;
+    border: none;
+}
+.rpg-cluster {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: #0f172a;
+    border: 3px solid #475569;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.85), 3px 3px 0 #020617;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+.rpg-cluster-md { font-size: 14px; }
+.rpg-cluster-lg { font-size: 12px; }
+/* 群集裡包含今天行程的景點時，外框改金色 */
+.rpg-cluster-day {
+    border-color: #fbbf24;
+    color: #fde68a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.85), 0 0 12px rgba(245, 158, 11, 0.55);
+}
+.rpg-cluster-icon:hover .rpg-cluster { border-color: #fde68a; }
+/* 展開 (spiderfy) 時連到中心點的線 */
+.leaflet-cluster-spider-leg { stroke-linecap: round; }
+/* 底圖無法顯示 (沒有 WebGL) 時的說明 */
+.map-basemap-note {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 28px;
+    z-index: 800;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #b45309;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fcd34d;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+}
 /* 地圖圖釘上的編號：DotGothic16 筆畫太細，改用 Noto Sans TC Bold (700，已由 Google Fonts 載入) */
 .map-pin-number {
     font-family: 'Noto Sans TC', sans-serif;

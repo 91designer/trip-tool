@@ -52,19 +52,22 @@ function renderPlaces() {
         const categoryIcon = getCategoryIcon(place.category);
         const mapSearchUrl = getGoogleMapsUrl(place);
         const safeId = escapeForInlineHandler(place.id);
-        const imgSrc = place.img || FALLBACK_PLACE_IMG;
+        const hasCoords = Number.isFinite(place.lat) && Number.isFinite(place.lng);
+        const noCoordsBadge = hasCoords ? '' : '<p class="text-[10px] text-amber-300/90 mt-0.5 font-body">📍 尚無座標，不會顯示在地圖上</p>';
+        const imgSrc = safeHttpUrl(place.img, FALLBACK_PLACE_IMG);
 
         return `
             <div class="pixel-box p-2.5 rounded flex flex-col gap-2 hover:border-slate-500 transition">
                 <div class="flex gap-2.5 cursor-pointer" onclick="focusMapOnPlace('${safeId}')" title="點擊在動態地圖上定位">
-                    <img src="${imgSrc}" alt="" loading="lazy" class="w-16 h-16 object-cover rounded border border-slate-700 bg-slate-900 shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_PLACE_IMG}';">
+                    <img src="${escapeAttr(imgSrc)}" alt="" loading="lazy" class="w-16 h-16 object-cover rounded border border-slate-700 bg-slate-900 shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_PLACE_IMG}';">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
-                            <h3 class="font-bold text-amber-300 text-xs md:text-sm font-pixel-jp truncate">${displayName}</h3>
-                            <span class="text-[10px] px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded font-pixel-en shrink-0">${categoryIcon}</span>
+                            <h3 class="font-bold text-amber-300 text-xs md:text-sm font-pixel-jp truncate">${escapeHtml(displayName)}</h3>
+                            <span class="text-[10px] px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded font-pixel-en shrink-0">${escapeHtml(categoryIcon)}</span>
                         </div>
-                        <p class="text-[11px] text-sky-300 truncate mt-0.5 font-body">${place.sub || ''}</p>
-                        <p class="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-relaxed font-body">${place.desc || ''}</p>
+                        <p class="text-[11px] text-sky-300 truncate mt-0.5 font-body">${escapeHtml(place.sub || '')}</p>
+                        <p class="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-relaxed font-body">${escapeHtml(place.desc || '')}</p>
+                        ${noCoordsBadge}
                     </div>
                 </div>
 
@@ -73,7 +76,7 @@ function renderPlaces() {
                         <button onclick="focusMapOnPlace('${safeId}')" class="text-sky-300 hover:text-sky-200 hover:underline flex items-center gap-1 text-[11px] font-pixel-jp min-h-[24px] px-1" title="在地圖上聚焦此景點" aria-label="${escapeAttr(`在地圖上定位「${displayName}」`)}">
                             <i class="fa-solid fa-crosshairs text-sky-400"></i> 定位
                         </button>
-                        <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline flex items-center gap-1 text-[11px] font-pixel-jp min-h-[24px] px-1" aria-label="${escapeAttr(`用 Google 地圖導航到「${displayName}」（開啟新分頁）`)}">
+                        <a href="${escapeAttr(mapSearchUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline flex items-center gap-1 text-[11px] font-pixel-jp min-h-[24px] px-1" aria-label="${escapeAttr(`用 Google 地圖導航到「${displayName}」（開啟新分頁）`)}">
                             <i class="fa-solid fa-location-arrow"></i> 導航
                         </a>
                     </div>

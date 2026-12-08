@@ -74,7 +74,7 @@ function renderWishlist() {
                     <span class="text-slate-400 group-hover:text-amber-400 font-bold select-none cursor-grab text-xs" title="按住拖曳排序（鍵盤請用右側的上移 / 下移按鈕）" aria-hidden="true">⣿</span>
                     <label class="flex items-center gap-2 flex-1 cursor-pointer truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-200'}">
                         <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWishlistItem(${idx})" class="w-5 h-5 rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0">
-                        <span class="truncate font-body">${item.text}</span>
+                        <span class="truncate font-body">${escapeHtml(item.text)}</span>
                     </label>
                 </div>
 
@@ -153,7 +153,7 @@ function renderShoppingList() {
 
     container.innerHTML = window.shoppingList.map((item, idx) => {
         const itemTwd = Math.round((parseInt(item.priceJpy) || 0) * rate);
-        const reqBadge = item.requester ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] border border-slate-700/80 font-body shrink-0">👤 ${item.requester}</span>` : '';
+        const reqBadge = item.requester ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] border border-slate-700/80 font-body shrink-0">👤 ${escapeHtml(item.requester)}</span>` : '';
         const priceBadge = item.priceJpy ? `<span class="text-amber-400 font-mono font-bold text-[11px] shrink-0">¥${parseInt(item.priceJpy).toLocaleString()} <span class="text-[9px] text-slate-400 font-normal">(NT$${itemTwd.toLocaleString()})</span></span>` : '';
 
         return `
@@ -161,7 +161,7 @@ function renderShoppingList() {
                 <div class="flex items-center gap-2 flex-1 min-w-0">
                     <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem(${idx})" aria-label="${escapeAttr(`已購買：${item.name}`)}" class="w-5 h-5 rounded border-slate-700 text-amber-500 accent-amber-500 shrink-0 cursor-pointer">
                     <div class="flex-1 min-w-0 flex items-center gap-1.5 flex-wrap ${item.done ? 'line-through text-slate-500' : 'text-slate-100'}">
-                        <span class="font-bold truncate">${item.name}</span>
+                        <span class="font-bold truncate">${escapeHtml(item.name)}</span>
                         ${reqBadge}
                         ${priceBadge}
                     </div>
@@ -206,7 +206,7 @@ function addShoppingItem() {
     if (reqInput) reqInput.value = '';
     if (priceInput) priceInput.value = '';
     if (typeof playSfx === 'function') playSfx('equip');
-    if (typeof showCustomAlert === 'function') showCustomAlert(`已登錄採購項目「${name}」！`, '🛍️');
+    showCustomAlert(`已登錄採購項目「${name}」！`, '🛍️');
 }
 
 function toggleShoppingItem(idx) {
@@ -242,9 +242,7 @@ function pushShoppingToBudget(idx) {
         if (typeof saveBudgetState === 'function') saveBudgetState();
         if (typeof renderBudgetSummary === 'function') renderBudgetSummary();
         if (typeof playSfx === 'function') playSfx('fanfare');
-        if (typeof showCustomAlert === 'function') {
-            showCustomAlert(`已將「${item.name}」自動帶入 💰 記帳與預算控制面板！`, '💳');
-        }
+        showCustomAlert(`已將「${item.name}」自動帶入 💰 記帳與預算控制面板！`, '💳');
     }
 }
 

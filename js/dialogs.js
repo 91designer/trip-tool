@@ -1,16 +1,23 @@
 // -------------------------------------------------------------
 // 💬 通用確認 / 提示對話框
-// 獨立於舊的 showCustomAlert (該函式目前未定義，見 README「已知問題」)，
-// 不依賴它也能正常顯示。對應 index.html 的 #confirmModal。
+// 所有「成功 / 失敗」提示與確認視窗都走這裡 (對應 index.html 的 #confirmModal)。
+// 舊程式呼叫的 showCustomAlert() / closeCustomAlert() 現在是這個對話框的薄包裝 (見檔案最後)。
 // -------------------------------------------------------------
 
 let _dialogResolve = null;
+// 同時有多個對話框要顯示時 (例如先跳「已恢復範本」再跳「已載入」)，依序排隊，後面的不會蓋掉前面還沒回答的
+const _dialogQueue = [];
 
 function _settleDialog(result) {
     const resolve = _dialogResolve;
     _dialogResolve = null;
     hideModal('confirmModal');
     if (resolve) resolve(result);
+    if (_dialogQueue.length) {
+        const next = _dialogQueue.shift();
+        // 等關閉動畫 / 焦點還原結束後再顯示下一個
+        setTimeout(() => _presentDialog(next.opts, next.resolve), 0);
+    }
 }
 
 MODAL_ESC_HANDLERS['confirmModal'] = () => _settleDialog(false);
@@ -33,8 +40,14 @@ function askDialog(opts) {
         const text = [opts.title].concat(opts.lines || []).join('\n\n');
         return Promise.resolve(opts.cancelLabel === null ? (alert(text), true) : confirm(text));
     }
-    if (_dialogResolve) _settleDialog(false);
+    return new Promise(resolve => {
+        if (_dialogResolve) _dialogQueue.push({ opts, resolve });
+        else _presentDialog(opts, resolve);
+    });
+}
 
+function _presentDialog(opts, resolve) {
+    const modal = document.getElementById('confirmModal');
     document.getElementById('confirmIcon').textContent = opts.icon || '';
     document.getElementById('confirmTitleText').textContent = opts.title || '';
 
@@ -64,10 +77,8 @@ function askDialog(opts) {
     cancelBtn.removeAttribute('data-autofocus');
     (opts.danger && opts.cancelLabel !== null ? cancelBtn : okBtn).setAttribute('data-autofocus', '');
 
-    return new Promise(resolve => {
-        _dialogResolve = resolve;
-        showModal('confirmModal');
-    });
+    _dialogResolve = resolve;
+    showModal('confirmModal');
 }
 
 function showNotice(title, lines, icon) {
@@ -76,3 +87,16 @@ function showNotice(title, lines, icon) {
 
 function confirmDialogOk() { _settleDialog(true); }
 function confirmDialogCancel() { _settleDialog(false); }
+
+// -------------------------------------------------------------
+// 舊介面的相容包裝：showCustomAlert(訊息, 圖示) / closeCustomAlert()
+// 訊息的第一行當標題，其餘行當內文 (一律當純文字，不會被當成 HTML)。
+// -------------------------------------------------------------
+function showCustomAlert(message, icon) {
+    const parts = String(message == null ? '' : message).split('\n').filter(l => l.length > 0);
+    return showNotice(parts[0] || '', parts.slice(1), icon);
+}
+
+function closeCustomAlert() {
+    if (_dialogResolve) _settleDialog(true);
+}

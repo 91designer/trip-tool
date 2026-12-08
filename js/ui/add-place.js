@@ -119,7 +119,7 @@ function parseSmartLink(inputStr) {
     if (noticeEl && noticeTextEl) {
         const coordNote = (extractedLat && extractedLng)
             ? '已從網址取得座標。'
-            : '網址裡沒有座標：若不填經緯度，儲存後地圖上的圖釘會暫放在東京車站附近的隨機位置，請自行填入。';
+            : '網址裡沒有座標：若不填經緯度，這個景點仍會存進清單，但不會顯示在地圖上，之後可再補上。';
         noticeTextEl.textContent = `已從你貼上的文字帶入「${extractedName}」。這只是讀取網址文字，不會連到 Google 或 Instagram；類別是依名稱關鍵字猜的，請自行確認與修改。${coordNote}`;
         noticeEl.classList.remove('hidden');
     }
@@ -145,7 +145,17 @@ async function saveNewPlace() {
 
     const name = nameInput ? nameInput.value.trim() : '';
     if (!name) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('請輸入景點名稱！', '⚠️');
+        showCustomAlert('請輸入景點名稱！', '⚠️');
+        return;
+    }
+
+    // 經緯度：兩個都空白 = 沒有座標 (不會顯示在地圖上)；只填一個或超出範圍就請使用者修正
+    const latRaw = latInput ? latInput.value.trim() : '';
+    const lngRaw = lngInput ? lngInput.value.trim() : '';
+    const latVal = parseCoord(latRaw, -90, 90);
+    const lngVal = parseCoord(lngRaw, -180, 180);
+    if ((latRaw && latVal === null) || (lngRaw && lngVal === null) || (!!latRaw !== !!lngRaw)) {
+        showCustomAlert('經緯度格式不正確：請兩欄都填 (緯度 -90~90、經度 -180~180)，或兩欄都留空。', '⚠️');
         return;
     }
 
@@ -157,15 +167,10 @@ async function saveNewPlace() {
         sub: subInput ? subInput.value.trim() : '',
         desc: descInput ? descInput.value.trim() : '',
         mapQuery: (queryInput && queryInput.value.trim()) ? queryInput.value.trim() : name,
-        lat: (latInput && latInput.value) ? parseFloat(latInput.value) : null,
-        lng: (lngInput && lngInput.value) ? parseFloat(lngInput.value) : null,
-        img: (imgInput && imgInput.value.trim()) ? imgInput.value.trim() : FALLBACK_PLACE_IMG
+        lat: latVal,
+        lng: lngVal,
+        img: safeHttpUrl(imgInput ? imgInput.value : '', FALLBACK_PLACE_IMG)
     };
-
-    if (!newPlace.lat || !newPlace.lng) {
-        newPlace.lat = 35.6812 + (Math.random() - 0.5) * 0.04;
-        newPlace.lng = 139.7671 + (Math.random() - 0.5) * 0.04;
-    }
 
     window.placesDatabase.unshift(newPlace);
 
@@ -195,7 +200,5 @@ async function saveNewPlace() {
     if (noticeEl) noticeEl.classList.add('hidden');
 
     if (typeof playSfx === 'function') playSfx('equip');
-    if (typeof showCustomAlert === 'function') {
-        showCustomAlert(`已將「${name}」新增至素材庫與行程。`, '✨');
-    }
+    showCustomAlert(`已將「${name}」新增至素材庫與行程。` + (newPlace.lat === null ? '\n沒有填座標，所以不會顯示在地圖上，之後可再補上。' : ''), '✨');
 }

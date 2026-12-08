@@ -23,7 +23,7 @@ async function selectStartupOption(type) {
         renderDayTabs();
         selectDay(1);
         closeStartupChoiceModal();
-        if (typeof showCustomAlert === 'function') showCustomAlert('已成功載入預設 6 日冒險行程！', '🛡️');
+        // restoreDefaultData() 已經會顯示「已恢復為內建範本」的提示，這裡不再重複
     } else if (type === 'custom') {
         const startDateEl = document.getElementById('customStartDateInput');
         const totalDaysEl = document.getElementById('customTotalDaysInput');
@@ -31,7 +31,8 @@ async function selectStartupOption(type) {
 
         const startDate = startDateEl ? startDateEl.value : '2026-09-04';
         const totalDays = totalDaysEl ? (parseInt(totalDaysEl.value, 10) || 6) : 6;
-        const customId = input ? input.value.trim() : '';
+        const customRaw = input ? input.value.trim() : '';
+        const customId = extractSheetId(customRaw);
 
         window.tripConfig = {
             startDate: startDate,
@@ -55,12 +56,13 @@ async function selectStartupOption(type) {
         closeStartupChoiceModal();
         
         if (customId) {
-            if (typeof showCustomAlert === 'function') showCustomAlert('正在從試算表載入您的自訂行程...', '🔄');
             if (typeof syncFromGoogleSheet === 'function') {
                 await syncFromGoogleSheet();
             }
+        } else if (customRaw) {
+            showCustomAlert('試算表編號或網址格式不正確，已先建立空白行程。可稍後到「⚙️ 設定」重新貼上。', '⚠️');
         } else {
-            if (typeof showCustomAlert === 'function') showCustomAlert(`已建立 ${startDate} 出發，共 ${totalDays} 天的專屬行程！`, '📅');
+            showCustomAlert(`已建立 ${startDate} 出發，共 ${totalDays} 天的專屬行程！`, '📅');
         }
     }
 }

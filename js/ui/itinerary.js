@@ -135,7 +135,7 @@ function renderItinerary() {
                     </span>
 
                     <div class="min-w-0 flex-1">
-                        <h4 class="font-bold text-amber-300 text-xs font-pixel-jp truncate cursor-pointer hover:text-amber-200" onclick="focusMapOnPlace('${safeId}')" title="點擊在地圖上定位此景點">${displayName}</h4>
+                        <h4 class="font-bold text-amber-300 text-xs font-pixel-jp truncate cursor-pointer hover:text-amber-200" onclick="focusMapOnPlace('${safeId}')" title="點擊在地圖上定位此景點">${escapeHtml(displayName)}</h4>
                         <input type="text" 
                             value="${safeSub}" 
                             placeholder="✏️ 點擊自由輸入備註/時間安排..." 
@@ -161,7 +161,7 @@ function renderItinerary() {
                     <button onclick="focusMapOnPlace('${safeId}')" class="pixel-btn text-[10px] py-1 px-1.5 text-sky-300" title="在地圖上定位" aria-label="${escapeAttr(`在地圖上定位「${displayName}」`)}">
                         🎯 定位
                     </button>
-                    <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" class="pixel-btn text-[10px] py-1 px-1.5 text-emerald-400" aria-label="${escapeAttr(`用 Google 地圖導航到「${displayName}」（開啟新分頁）`)}">
+                    <a href="${escapeAttr(mapSearchUrl)}" target="_blank" rel="noopener noreferrer" class="pixel-btn text-[10px] py-1 px-1.5 text-emerald-400" aria-label="${escapeAttr(`用 Google 地圖導航到「${displayName}」（開啟新分頁）`)}">
                         📍 導航
                     </a>
                     <button onclick="removeFromItinerary('${safeId}')" class="text-slate-400 hover:text-rose-400 text-xs w-6 h-6 flex items-center justify-center" title="從行程移除" aria-label="${escapeAttr(`把「${displayName}」從行程移除`)}">
