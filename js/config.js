@@ -5,7 +5,8 @@
 // Google 試算表 / Drive 連結 (使用者在畫面上修改後會存進 localStorage)
 const DEFAULT_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1MZkiA956v0goxCa7Zu4HzP1EfZZ1yKeW?usp=drive_link';
 
-let googleSheetId = '1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ';
+const DEFAULT_SHEET_ID = '1FDs9cPR0WjZv_HitON78zJS_dKNHzN46jrRtpV13ldQ';
+let googleSheetId = DEFAULT_SHEET_ID;
 let googleAppsScriptUrl = '';
 let googleDriveFolderUrl = DEFAULT_DRIVE_FOLDER_URL;
 

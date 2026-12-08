@@ -21,8 +21,10 @@
     <!-- Fonts：DotGothic16（標題/按鈕/數字）+ Noto Sans TC 400/700（內文/說明/備註） -->
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 
-    <!-- Leaflet CSS for Interactive Map -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- 地圖函式庫 CSS：全部自家主機 (vendor/，版本固定，見 package.json 與 README) -->
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+    <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
     
     <!-- Modular Custom Stylesheets -->
     <link rel="stylesheet" href="css/styles.css">
@@ -30,8 +32,11 @@
     <!-- Tailwind CSS：由 npm run build:css 編譯 (版本固定 3.4.17)。必須放在其他自訂 CSS 之後，才能維持與原本 CDN 版相同的覆蓋順序 -->
     <link rel="stylesheet" href="css/tailwind.css">
 
-    <!-- Leaflet JS (deferred) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <!-- 地圖函式庫 JS (自家主機、deferred；順序：Leaflet → 圖釘群集 → MapLibre GL → Leaflet 的 MapLibre 外掛) -->
+    <script src="vendor/leaflet/leaflet.js" defer></script>
+    <script src="vendor/markercluster/leaflet.markercluster.js" defer></script>
+    <script src="vendor/maplibre-gl/maplibre-gl.js" defer></script>
+    <script src="vendor/maplibre-gl-leaflet/leaflet-maplibre-gl.js" defer></script>
 
     <!-- 功能腳本 (全部 defer，依序載入；順序有依賴關係，請勿隨意調換) -->
     <!-- 1. 設定與資料 -->
@@ -220,9 +225,10 @@
                         </button>
                     </div>
                 </div>
-                <div id="rpgMap" role="region" aria-label="東京互動地圖：圖釘可用 Tab 鍵聚焦、Enter 開啟景點資訊" class="w-full h-[220px] sm:h-[280px] md:h-[340px] rounded border-2 border-amber-700/60 z-10 bg-slate-900 flex items-center justify-center">
+                <div id="rpgMap" role="region" aria-label="東京互動地圖：圖釘與合併圓圈可用 Tab 鍵聚焦、Enter 開啟或展開，Esc 收合" class="w-full h-[220px] sm:h-[280px] md:h-[340px] rounded border-2 border-amber-700/60 z-10 bg-slate-900 flex items-center justify-center">
                     <span id="mapLoadingText" class="text-xs text-amber-300 font-body animate-pulse">🗺️ 冒險地圖載入中...</span>
                 </div>
+                <p id="mapStatus" class="sr-only" role="status" aria-live="polite"></p>
             </div>
 
             <!-- 5. 採購清單 -->
@@ -415,8 +421,8 @@
                     <p class="text-[12px] text-slate-300">下列服務會因為載入網頁而看到你的 IP 位址與瀏覽器資訊（這是網路連線的一般情形）：</p>
                     <ul class="list-disc list-inside space-y-1 text-[12px] text-slate-300">
                         <li><b>Google Fonts</b>（fonts.googleapis.com、fonts.gstatic.com）：載入 DotGothic16 與 Noto Sans TC 字型。</li>
-                        <li><b>cdnjs</b>（cdnjs.cloudflare.com）：載入 Font Awesome 圖示與 Leaflet 地圖程式。</li>
-                        <li><b>CARTO / OpenStreetMap</b>（basemaps.cartocdn.com）：地圖圖磚；會知道你查看的地圖範圍。</li>
+                        <li><b>cdnjs</b>（cdnjs.cloudflare.com）：載入 Font Awesome 圖示。（地圖程式 Leaflet、MapLibre GL 與圖釘群集外掛由本站自己提供，不經過第三方。）</li>
+                        <li><b>OpenFreeMap</b>（tiles.openfreemap.org）：地圖底圖（向量圖磚、字型與圖示），資料來自 OpenStreetMap；會知道你查看的地圖範圍。不需帳號、不使用 Cookie。</li>
                         <li><b>Unsplash</b>、其他圖片網址：部分景點圖片由這些網站提供。</li>
                         <li><b>Google 試算表</b>：開啟網頁與按「試算表同步」時，會直接向 Google 讀取你設定的試算表（Google 會看到試算表編號與你的 IP）。</li>
                         <li><b>exchangerate-api.com</b>：只有在你按「即時擷取」匯率時才會連線。</li>
@@ -441,7 +447,8 @@
                     <ul class="list-disc list-inside space-y-1 text-[12px] text-slate-300">
                         <li>字型：DotGothic16、Noto Sans TC（SIL Open Font License）。</li>
                         <li>圖示：Font Awesome Free（圖示 CC BY 4.0、字型 SIL OFL、程式碼 MIT）。</li>
-                        <li>地圖：Leaflet（BSD-2-Clause）；地圖資料 © OpenStreetMap contributors、© CARTO。</li>
+                        <li>地圖程式：Leaflet（BSD-2-Clause）、Leaflet.markercluster（MIT，圖釘群集）、MapLibre GL JS（BSD-3-Clause）、@maplibre/maplibre-gl-leaflet（ISC）；皆由本站自己提供。</li>
+                        <li>地圖底圖：<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 hover:text-amber-200 inline-flex items-center min-h-[24px]">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 hover:text-amber-200 inline-flex items-center min-h-[24px]">OpenMapTiles</a>，資料來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 hover:text-amber-200 inline-flex items-center min-h-[24px]">OpenStreetMap</a> 貢獻者（ODbL）。</li>
                         <li>樣式：Tailwind CSS（MIT）。</li>
                         <li>景點圖片：部分來自 Unsplash，依 Unsplash 授權使用；其他圖片版權屬原權利人。</li>
                     </ul>
@@ -609,15 +616,6 @@
                 </a>
                 <button onclick="closeSheetSettingsModal()" class="pixel-btn text-xs py-1 px-3 text-slate-200">關閉</button>
             </div>
-        </div>
-    </div>
-
-    <!-- MODAL: CUSTOM ALERT -->
-    <div id="customAlertModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="pixel-box max-w-sm w-full p-4 rounded text-center space-y-3">
-            <div id="alertIcon" class="text-3xl">📜</div>
-            <p id="alertMessage" class="text-xs text-slate-100 font-body leading-relaxed"></p>
-            <button onclick="closeCustomAlert()" class="pixel-btn pixel-btn-gold text-xs py-1 px-4">確定</button>
         </div>
     </div>
 
@@ -1004,7 +1002,7 @@
                             <i class="fa-solid fa-map-location-dot text-emerald-400" aria-hidden="true"></i> 2. 冒險地圖與導航連動
                         </div>
                         <ul class="list-disc list-inside space-y-1.5 text-[11px] text-slate-300">
-                            <li><b class="text-amber-300">地圖定位：</b>點擊行程卡片上的「🎯 定位」，地圖會移到該景點的座標並彈出介紹氣泡（座標若是系統暫放的，位置會不準）。</li>
+                            <li><b class="text-amber-300">地圖定位：</b>點擊行程卡片上的「🎯 定位」，地圖會移到該景點的座標並彈出介紹氣泡（沒有座標的景點不會出現在地圖上，需先補上經緯度；距離很近的景點會合併成帶數字的圓圈，點一下或放大即可展開）。</li>
                             <li><b class="text-emerald-300">Google Maps 外部導航：</b>點擊卡片上的 <span class="pixel-btn pixel-btn-green text-[9px] py-0.5 px-1">導航</span>，會在新分頁開啟 Google 地圖，可再從那裡規劃地鐵/步行路徑。</li>
                             <li><b class="text-amber-300">僅顯示當日路線：</b>勾選地圖右上角「僅顯示當日行程路線」，地圖即自動隱藏其他天數的地標並連成當日軌跡。</li>
                             <li><b class="text-sky-300">視角歸位：</b>迷失在地圖中時，點擊「歸位」按鈕可立即重置地圖視野回到東京中心。</li>
@@ -1039,7 +1037,7 @@
                                     <div>🎬 Instagram：https://www.instagram.com/reel/... 或貼文連結</div>
                                 </div>
                             </li>
-                            <li>系統只會<b>讀取你貼上的網址文字</b>（不會連到 Google 或 Instagram）：網址裡有名稱或座標才帶得到；類別是依名稱關鍵字猜的，請自己檢查。沒有座標時，圖釘會暫放在東京車站附近，請手動填入經緯度。</li>
+                            <li>系統只會<b>讀取你貼上的網址文字</b>（不會連到 Google 或 Instagram）：網址裡有名稱或座標才帶得到；類別是依名稱關鍵字猜的，請自己檢查。沒有座標時，該景點仍會加入清單，但不會在地圖上顯示，請之後手動補上經緯度。</li>
                             <li>可選擇「直接裝備至行程 (D1~D6)」或「僅放入素材庫」，點擊<b>「新增登錄」</b>即大功告成！</li>
                         </ol>
                     </div>

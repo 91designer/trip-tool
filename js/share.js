@@ -124,10 +124,16 @@ function checkAndLoadSharedUrl() {
     const querySheetId = urlParams.get('sheet') || urlParams.get('id');
 
     if (querySheetId) {
-        googleSheetId = querySheetId;
-        if (typeof saveData === 'function') saveData();
-        if (typeof syncFromGoogleSheet === 'function') {
-            syncFromGoogleSheet(false);
+        // 分享連結帶來的試算表編號只接受合法格式，其他一律忽略
+        const safeSheetId = extractSheetId(querySheetId);
+        if (safeSheetId) {
+            googleSheetId = safeSheetId;
+            if (typeof saveData === 'function') saveData();
+            if (typeof syncFromGoogleSheet === 'function') {
+                syncFromGoogleSheet(false);
+            }
+        } else {
+            showNotice('分享連結無法使用', ['連結裡的試算表編號格式不正確，已忽略。'], '⚠️');
         }
         return;
     }
@@ -140,18 +146,28 @@ function checkAndLoadSharedUrl() {
             const decodedStr = decodeURIComponent(escape(atob(decodeURIComponent(hashVal))));
             const payload = JSON.parse(decodedStr);
 
-            if (payload && payload.places && payload.itinerary) {
-                window.placesDatabase = payload.places;
-                window.itinerary = payload.itinerary;
+            if (payload && Array.isArray(payload.places) && payload.itinerary && typeof payload.itinerary === 'object') {
+                // 分享連結是「別人給的資料」：逐筆整理成安全格式 (文字轉字串、圖片只允許 http(s)、座標驗證)，
+                // 顯示時還會再跳脫一次，所以即使連結裡夾帶 HTML 也不會被執行。
+                const cleanPlaces = payload.places.slice(0, 1000).map(sanitizePlace).filter(Boolean);
+                const cleanItinerary = {};
+                Object.keys(payload.itinerary).forEach(day => {
+                    if (!/^\d{1,2}$/.test(day) || !Array.isArray(payload.itinerary[day])) return;
+                    cleanItinerary[day] = payload.itinerary[day].slice(0, 200).map(sanitizePlace).filter(Boolean);
+                });
+                if (cleanPlaces.length === 0) {
+                    showNotice('分享連結無法使用', ['連結裡沒有可用的景點資料。'], '⚠️');
+                    return;
+                }
+                window.placesDatabase = cleanPlaces;
+                window.itinerary = cleanItinerary;
 
                 if (typeof saveData === 'function') saveData();
                 if (typeof renderPlaces === 'function') renderPlaces();
                 if (typeof renderItinerary === 'function') renderItinerary();
                 if (typeof renderMapMarkers === 'function') renderMapMarkers();
 
-                if (typeof showCustomAlert === 'function') {
-                    showCustomAlert('🎉 已成功從分享連結載入夥伴的東京 6 日冒險行程與地圖路線！', '🗺️');
-                }
+                showCustomAlert('🎉 已成功從分享連結載入夥伴的東京 6 日冒險行程與地圖路線！', '🗺️');
             }
         } catch(e) {
             console.warn("Invalid shared URL hash:", e);

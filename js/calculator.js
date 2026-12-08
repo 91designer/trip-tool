@@ -78,7 +78,7 @@ function updateRpgCalcDisplay() {
 function addQuickCalcToExpenses() {
     const jpy = parseFloat(rpgCalcCurrentValue) || 0;
     if (jpy <= 0) {
-        if (typeof showCustomAlert === 'function') showCustomAlert('請先試算或輸入有效的日幣金額！', '⚠️');
+        showCustomAlert('請先試算或輸入有效的日幣金額！', '⚠️');
         return;
     }
 
@@ -105,6 +105,6 @@ function addQuickCalcToExpenses() {
         updateRpgCalcDisplay();
 
         if (typeof playSfx === 'function') playSfx('coin');
-        if (typeof showCustomAlert === 'function') showCustomAlert(`已將 ¥${jpy.toLocaleString()} (約 NT$${twd.toLocaleString()}) 寫入金幣庫！`, '💰');
+        showCustomAlert(`已將 ¥${jpy.toLocaleString()} (約 NT$${twd.toLocaleString()}) 寫入金幣庫！`, '💰');
     }
 }

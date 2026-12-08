@@ -2,14 +2,82 @@
 // 🧰 共用小工具 (SHARED HELPERS)
 // -------------------------------------------------------------
 
-// 產生可安全放進 onclick="fn('...')" 單引號字串的 id
-function escapeForInlineHandler(id) {
-    return String(id).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+// -------------------------------------------------------------
+// 🛡️ 跳脫與網址白名單 (XSS 防護)
+// 所有來自使用者、分享連結、試算表 / CSV 的文字，只要要放進 innerHTML 或 HTML 屬性，
+// 一律先經過下列函式；純文字請優先用 textContent。
+// -------------------------------------------------------------
+
+// 把文字轉成可安全放進 HTML 內容或屬性 (雙引號 / 單引號皆可) 的字串
+function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"'`]/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch]
+    ));
 }
 
-// 放進 HTML 屬性 value="..." 前，跳脫雙引號
+// 放進 HTML 屬性 value="..." / aria-label="..." 前使用 (與 escapeHtml 相同，保留舊名稱)
 function escapeAttr(str) {
-    return String(str).replace(/"/g, '&quot;');
+    return escapeHtml(str);
+}
+
+// 產生可安全放進 onclick="fn('...')" 單引號字串的 id：
+// 先做 JavaScript 字串跳脫，再做 HTML 跳脫 (瀏覽器會先解開 HTML 實體才執行 JavaScript，順序不能反)
+function escapeForInlineHandler(id) {
+    const js = String(id == null ? '' : id)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029')
+        .replace(/</g, '\\x3c');
+    return escapeHtml(js);
+}
+
+// 只允許 http / https 網址 (圖片、地圖連結用)；其他協定 (javascript:、data:、vbscript: 等) 一律回傳 fallback
+function safeHttpUrl(value, fallback = '') {
+    if (typeof value !== 'string') return fallback;
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.length > 2048) return fallback;
+    try {
+        const u = new URL(trimmed);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : fallback;
+    } catch (e) {
+        return fallback;
+    }
+}
+
+// 經緯度驗證：回傳有限數字，否則 null (沒有座標的景點不會出現在地圖上)
+function parseCoord(value, min, max) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = typeof value === 'number' ? value : parseFloat(value);
+    return (Number.isFinite(n) && n >= min && n <= max) ? n : null;
+}
+
+// 把外來的景點物件 (分享連結、試算表、CSV、localStorage) 整理成安全格式：
+// 文字欄位轉成字串並限制長度，圖片只允許 http(s)，座標必須是合理範圍內的數字。
+// 顯示時仍會再跳脫一次 (雙重保險)，這裡主要確保資料型別正確、不夾帶危險網址。
+function sanitizePlace(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (typeof raw.name !== 'string' || (typeof raw.id !== 'string' && typeof raw.id !== 'number')) return null;
+    const str = (v, max) => (v == null ? '' : String(v)).slice(0, max);
+    const place = {
+        id: str(raw.id, 120),
+        code: str(raw.code, 120),
+        name: str(raw.name, 200),
+        category: (typeof raw.category === 'string' && CATEGORY_ICONS[raw.category]) ? raw.category : 'view',
+        sub: str(raw.sub, 300),
+        desc: str(raw.desc, 2000),
+        img: safeHttpUrl(raw.img, ''),
+        lat: parseCoord(raw.lat, -90, 90),
+        lng: parseCoord(raw.lng, -180, 180)
+    };
+    if (place.lat === null || place.lng === null) { place.lat = null; place.lng = null; }
+    if (!place.code) delete place.code;
+    if (raw.mapQuery) place.mapQuery = str(raw.mapQuery, 300);
+    if (!place.id || !place.name) return null;
+    return place;
 }
 
 // 目前行程總天數 (預設 6 天)
